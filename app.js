@@ -7,8 +7,12 @@
   const MAX_HISTORY = 60;
 
   const GH_TOKEN_KEY = "tram_anh_gh_publish_token";
-  const GH_OWNER = "tramanhmarketing-cpu";
-  const GH_REPO = "tramanhmarketing-cpu.github.io";
+  const _ghHostMatch = /^([a-z0-9-]+)\.github\.io$/i.exec(window.location.hostname || "");
+  const _ghPathSeg = (window.location.pathname || "").replace(/^\/+|\/+$/g, "").split("/")[0];
+  const GH_OWNER = _ghHostMatch ? _ghHostMatch[1] : "tramanhmarketing-cpu";
+  const GH_REPO = _ghHostMatch
+    ? (_ghPathSeg && _ghPathSeg !== "index.html" ? _ghPathSeg : `${_ghHostMatch[1]}.github.io`)
+    : "tramanhmarketing-cpu.github.io";
   const GH_FILE_PATH = "data.js";
 
   const DEFAULT_DESIGN = {
@@ -1944,6 +1948,10 @@
     if (ghSetupBox) {
       if (hasToken) ghSetupBox.setAttribute("hidden", "");
       else ghSetupBox.removeAttribute("hidden");
+    }
+    const edGhLink = document.getElementById("ed-github-btn");
+    if (edGhLink) {
+      edGhLink.href = `https://github.com/${GH_OWNER}/${GH_REPO}/edit/main/${GH_FILE_PATH}`;
     }
   }
 
