@@ -165,7 +165,7 @@
 
         <img
           id="hero-portrait-img"
-          src="assets/hero-portrait.png?v=13"
+          src="assets/hero-portrait.png?v=14"
           alt="Nguyễn Trâm Anh — Video Editor &amp; Content Creator"
           class="hero-portrait-cutout"
           data-design-el="hero-portrait"
@@ -696,7 +696,7 @@
 
             <div id="gh-setup-box">
               <p class="ed-note">
-                Để bấm nút <strong>Lưu Web</strong> là tự lưu vĩnh viễn ngay (không cần copy-paste mỗi lần), bạn chỉ cần kết nối GitHub <strong>đúng 1 lần duy nhất</strong> trên trình duyệt này:
+                Để bấm nút <strong>Lưu Web</strong> là tự lưu vĩnh viễn ngay (hoạt động độc lập trọn đời dù bạn xoá chat), chỉ cần kết nối GitHub <strong>đúng 1 lần duy nhất</strong> trên trình duyệt này:
               </p>
               <div class="ed-btn-stack" style="margin-bottom: 10px;">
                 <a
@@ -718,11 +718,14 @@
             </div>
           </div>
 
-          <details class="ed-details" style="margin-top: 12px;">
-            <summary>Hoặc lưu thủ công / Khôi phục bản gốc</summary>
-            <div class="ed-btn-stack" style="margin-top: 10px;">
+          <div class="ed-info-card" style="margin-top: 12px;">
+            <h3 class="ed-subhead">Xuất bản sao lưu bản vừa chỉnh</h3>
+            <div class="ed-btn-stack">
+              <button type="button" class="copy-btn ed-full-btn" id="ed-export-js-btn">
+                📥 TẢI FILE DATA.JS ĐÃ SỬA VỀ MÁY
+              </button>
               <button type="button" class="copy-btn ed-full-btn" id="ed-copy-js-btn">
-                SAO CHÉP MÃ DATA.JS THỦ CÔNG
+                📋 SAO CHÉP MÃ DATA.JS THỦ CÔNG
               </button>
               <a
                 id="ed-github-btn"
@@ -734,17 +737,11 @@
               >
                 MỞ FILE DATA.JS TRÊN GITHUB ↗
               </a>
-              <button type="button" class="copy-btn ed-full-btn" id="ed-export-js-btn">
-                TẢI FILE DATA.JS VỀ MÁY
-              </button>
-              <button type="button" class="copy-btn ed-full-btn" id="ed-reset-btn">
-                KHÔI PHỤC THIẾT KẾ &amp; NỘI DUNG GỐC
-              </button>
             </div>
-          </details>
+          </div>
 
           <details class="ed-details" style="margin-top: 10px;">
-            <summary>Đồng bộ từ Google Sheets</summary>
+            <summary>Đồng bộ Google Sheets / Khôi phục bản gốc</summary>
             <div class="ed-btn-stack" style="margin-top: 10px;">
               <a
                 id="ed-open-sheet-btn"
@@ -759,6 +756,9 @@
               <button type="button" class="copy-btn ed-full-btn" id="ed-sync-sheet-btn">
                 TẢI LẠI TỪ GOOGLE SHEETS
               </button>
+              <button type="button" class="copy-btn ed-full-btn" id="ed-reset-btn">
+                KHÔI PHỤC THIẾT KẾ &amp; NỘI DUNG GỐC
+              </button>
             </div>
           </details>
         </div>
@@ -769,7 +769,7 @@
   <!-- Toast notification -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="data.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
