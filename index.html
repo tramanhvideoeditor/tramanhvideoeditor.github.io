@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=1280" />
   <title>Nguyễn Trâm Anh — Video Editor &amp; Content Creator Portfolio</title>
   <meta name="description" content="Portfolio chính thức của Nguyễn Trâm Anh — Video Editor & Content Creator tại TP. Hồ Chí Minh. Tổng hợp các dự án Film, Commercial TVC, Behind The Scenes, Interview, Talking Head và Short-Form." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050507'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='28' fill='%235ce1e6'%3ETA%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Antonio:wght@600;700&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&family=League+Gothic&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&family=Phudu:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Antonio:wght@600;700&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=League+Gothic&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&family=Phudu:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <!-- Canva-Style Floating Design Toolbar (Visible ONLY in ?edit=1 / Design Mode) -->
@@ -32,6 +32,7 @@
             <option value="">Font mặc định</option>
             <option value="Phudu">Phudu</option>
             <option value="Inter">Inter</option>
+            <option value="Bebas Neue">Bebas Neue (Bìa Portfolio)</option>
             <option value="League Gothic">League Gothic (Canva)</option>
             <option value="Antonio">Antonio</option>
             <option value="Anton">Anton</option>
@@ -147,7 +148,7 @@
 
         <img
           id="hero-bg-img"
-          src="assets/hero-bg.jpg?v=12"
+          src="assets/hero-bg.jpg?v=17"
           alt=""
           class="hero-bg-img"
           fetchpriority="high"
@@ -159,13 +160,13 @@
           data-design-el="hero-portfolio-text"
           data-design-label="Chữ PORTFOLIO"
           data-inline-field="heroPortfolioText"
-        ><span class="hero-portfolio-3d"><span class="pt-char pt-blue">P</span><span class="pt-char pt-cyan">O</span><span class="pt-char pt-blue">R</span><span class="pt-char pt-cyan">T</span><span class="pt-char pt-blue">F</span><span class="pt-char pt-blue">O</span><span class="pt-char pt-cyan">L</span><span class="pt-char pt-cyan">I</span><span class="pt-char pt-cyan">O</span></span></div>
+        >PORTFOLIO</div>
 
         <div id="hero-portrait-shadow" class="hero-portrait-shadow" aria-hidden="true"></div>
 
         <img
           id="hero-portrait-img"
-          src="assets/hero-portrait.png?v=14"
+          src="assets/hero-portrait.png?v=17"
           alt="Nguyễn Trâm Anh — Video Editor &amp; Content Creator"
           class="hero-portrait-cutout"
           data-design-el="hero-portrait"
@@ -485,8 +486,8 @@
           <div class="ed-info-card" style="margin-top: 14px;">
             <h3 class="ed-subhead">Ảnh chân dung &amp; Nền trang bìa Hero</h3>
             <label class="ed-range-field">
-              <div class="ed-range-top"><span>Kích cỡ ảnh chân dung</span><strong id="ds-portrait-scale-val">96%</strong></div>
-              <input type="range" id="ds-portrait-scale" min="30" max="140" step="2" value="96" />
+              <div class="ed-range-top"><span>Kích cỡ ảnh chân dung</span><strong id="ds-portrait-scale-val">100%</strong></div>
+              <input type="range" id="ds-portrait-scale" min="30" max="150" step="2" value="100" />
             </label>
             <label class="ed-range-field">
               <div class="ed-range-top"><span>Dịch ảnh chân dung Trái / Phải</span><strong id="ds-portrait-x-val">0px</strong></div>
@@ -501,8 +502,8 @@
             </button>
 
             <label class="ed-range-field">
-              <div class="ed-range-top"><span>Chiều cao khung bìa</span><strong id="ds-hero-h-val">76vh</strong></div>
-              <input type="range" id="ds-hero-h" min="45" max="92" step="2" value="76" />
+              <div class="ed-range-top"><span>Chiều cao khung bìa</span><strong id="ds-hero-h-val">82vh</strong></div>
+              <input type="range" id="ds-hero-h" min="45" max="96" step="2" value="82" />
             </label>
             <label class="ed-range-field">
               <div class="ed-range-top"><span>Dịch ảnh nền Lên / Xuống</span><strong id="ds-hero-posy-val">50%</strong></div>
@@ -769,7 +770,7 @@
   <!-- Toast notification -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=16"></script>
-  <script src="app.js?v=16"></script>
+  <script src="data.js?v=17"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

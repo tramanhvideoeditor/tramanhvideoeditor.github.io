@@ -2,8 +2,8 @@
   const DEFAULT_DATA = window.PORTFOLIO_DATA;
   if (!DEFAULT_DATA) return;
 
-  const STORAGE_KEY = "tram_anh_portfolio_draft_v16";
-  const ASSET_VER = "14";
+  const STORAGE_KEY = "tram_anh_portfolio_draft_v17";
+  const ASSET_VER = "17";
   const MAX_HISTORY = 60;
 
   const GH_TOKEN_KEY = "tram_anh_gh_publish_token";
@@ -26,10 +26,10 @@
     displayScale: 100,
     bodySize: 18,
     sectionPadding: 92,
-    heroHeightVh: 76,
+    heroHeightVh: 82,
     heroPosY: 50,
     heroZoom: 100,
-    portraitScale: 96,
+    portraitScale: 100,
     portraitX: 0,
     portraitY: 0,
     portraitHidden: false,
@@ -40,8 +40,6 @@
     customFonts: [],
     elements: {}
   };
-
-  const PORTFOLIO_COLOR_PATTERN = ["blue", "cyan", "blue", "cyan", "blue", "blue", "cyan", "cyan", "cyan"];
 
   const SECTION_LABELS = {
     about: "01 · Giới thiệu & Học vấn",
@@ -475,10 +473,10 @@
     root.setProperty("--display-scale", String((Number(d.displayScale || 100)) / 100));
     root.setProperty("--body-size", `${Number(d.bodySize || 18)}px`);
     root.setProperty("--section-pad", `${Number(d.sectionPadding || 92)}px`);
-    root.setProperty("--hero-height", `${Number(d.heroHeightVh || 76)}vh`);
+    root.setProperty("--hero-height", `${Number(d.heroHeightVh || 82)}vh`);
     root.setProperty("--hero-pos-y", `${Number(d.heroPosY ?? 50)}%`);
     root.setProperty("--hero-zoom", String((Number(d.heroZoom || 100)) / 100));
-    root.setProperty("--portrait-scale", String((Number(d.portraitScale ?? 96)) / 100));
+    root.setProperty("--portrait-scale", String((Number(d.portraitScale ?? 100)) / 100));
     root.setProperty("--portrait-x", `${Number(d.portraitX || 0)}px`);
     root.setProperty("--portrait-y", `${Number(d.portraitY || 0)}px`);
     root.setProperty("--cols-wide", String(Number(d.colsWide || 2)));
@@ -546,18 +544,7 @@
 
   function renderHeroPortfolioText(text) {
     if (!heroPortfolioTextEl) return;
-    const raw = String(text || "PORTFOLIO");
-    let colorIdx = 0;
-    const chars = Array.from(raw).map((ch) => {
-      if (ch === " ") return `<span class="pt-char">&nbsp;</span>`;
-      const cls =
-        PORTFOLIO_COLOR_PATTERN[colorIdx % PORTFOLIO_COLOR_PATTERN.length] === "blue"
-          ? "pt-blue"
-          : "pt-cyan";
-      colorIdx += 1;
-      return `<span class="pt-char ${cls}">${escapeHtml(ch)}</span>`;
-    });
-    heroPortfolioTextEl.innerHTML = `<span class="hero-portfolio-3d">${chars.join("")}</span>`;
+    heroPortfolioTextEl.textContent = String(text || "PORTFOLIO");
   }
 
   function syncDesignControls() {
@@ -579,8 +566,8 @@
     dsGradAngleVal.textContent = `${d.gradAngle}°`;
 
     if (dsPortraitScale) {
-      dsPortraitScale.value = String(d.portraitScale ?? 96);
-      dsPortraitScaleVal.textContent = `${d.portraitScale ?? 96}%`;
+      dsPortraitScale.value = String(d.portraitScale ?? 100);
+      dsPortraitScaleVal.textContent = `${d.portraitScale ?? 100}%`;
     }
     if (dsPortraitX) {
       dsPortraitX.value = String(d.portraitX ?? 0);
@@ -781,9 +768,9 @@
       setHeroLayer("portrait");
       if (stSizeLbl) stSizeLbl.textContent = "Cỡ ảnh %";
       stSizeInput.min = "30";
-      stSizeInput.max = "140";
+      stSizeInput.max = "150";
       stSizeInput.step = "2";
-      stSizeInput.value = String(state.design.portraitScale ?? 96);
+      stSizeInput.value = String(state.design.portraitScale ?? 100);
       stXyReadout.textContent = `X:${Math.round(state.design.portraitX || 0)} Y:${Math.round(state.design.portraitY || 0)}`;
       return;
     }

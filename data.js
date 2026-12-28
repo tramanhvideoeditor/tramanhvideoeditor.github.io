@@ -15,10 +15,10 @@ window.PORTFOLIO_DATA = {
     "displayScale": 100,
     "bodySize": 18,
     "sectionPadding": 92,
-    "heroHeightVh": 76,
+    "heroHeightVh": 82,
     "heroPosY": 50,
     "heroZoom": 100,
-    "portraitScale": 96,
+    "portraitScale": 100,
     "portraitX": 0,
     "portraitY": 0,
     "portraitHidden": false,
@@ -34,11 +34,6 @@ window.PORTFOLIO_DATA = {
     "hiddenSections": [],
     "customFonts": [],
     "elements": {
-      "hero-portfolio-text": {
-        "fontSize": 333,
-        "x": 0,
-        "y": 33
-      },
       "hero-lead": {
         "hidden": true,
         "label": "Mô tả ngắn bìa"

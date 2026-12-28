@@ -25,7 +25,7 @@
   --display-scale: 1;
   --body-size: 18px;
   --section-pad: 92px;
-  --hero-height: 76vh;
+  --hero-height: 82vh;
   --hero-pos-y: 50%;
   --hero-zoom: 1;
   --portrait-scale: 1;
@@ -59,13 +59,18 @@ html {
   font-size: var(--body-size);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  min-width: 1240px;
   background-color: var(--bg);
   color: var(--text);
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 img {
@@ -592,8 +597,9 @@ body.design-mode [contenteditable="true"] {
 
 .hero-banner-stage {
   position: relative;
+  container-type: inline-size;
   width: 100%;
-  max-width: 1440px;
+  max-width: 1560px;
   margin: 0 auto;
   aspect-ratio: 16 / 9;
   max-height: var(--hero-height);
@@ -658,67 +664,67 @@ body.design-mode .hero-layer-bar {
 
 .hero-portfolio-text {
   position: absolute;
-  top: 2%;
+  top: 5.5%;
   left: 0;
   right: 0;
   margin: 0 auto;
   width: fit-content;
-  max-width: 96%;
+  max-width: 94%;
   text-align: center;
   z-index: 2;
-  font-family: "League Gothic", "Antonio", "Anton", var(--font-display);
+  font-family: "Bebas Neue", "Antonio", "Barlow Condensed", var(--font-display);
   font-weight: 400;
-  font-size: calc(clamp(6.8rem, 23vw, 21.5rem) * var(--display-scale));
-  line-height: 0.88;
-  letter-spacing: 0.015em;
+  font-size: calc(min(22.8cqw, calc(var(--hero-height) * 0.44)) * var(--display-scale));
+  line-height: 0.9;
+  letter-spacing: 0.028em;
   text-transform: uppercase;
   white-space: nowrap;
-  filter: drop-shadow(0 14px 36px rgba(0, 72, 170, 0.45));
+  background: linear-gradient(
+    92deg,
+    #8ef0fa 0%,
+    #64daf4 28%,
+    #3ab8f6 56%,
+    #2b86f7 82%,
+    #2a6bf5 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 10px 26px rgba(2, 10, 32, 0.78))
+    drop-shadow(0 0 24px rgba(56, 178, 255, 0.24));
 }
 
-.hero-portfolio-3d {
-  display: inline-block;
-  transform-origin: center 35%;
-  transform: perspective(440px) rotateX(-22deg) scaleY(1.18);
-}
-
-.pt-char {
-  display: inline-block;
-}
-
-.pt-blue {
-  color: #319cff;
-}
-
-.pt-cyan {
-  color: #6fd8f6;
-}
-
-.hero-portfolio-text.design-custom-color .pt-char {
-  color: inherit !important;
+body.design-mode .hero-portfolio-text[contenteditable="true"] {
+  background: rgba(22, 139, 255, 0.22);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #8ef0fa;
+  -webkit-text-fill-color: #8ef0fa;
 }
 
 .hero-portrait-shadow {
   position: absolute;
-  bottom: -4%;
+  bottom: -6%;
   left: 50%;
-  width: 44%;
-  height: 78%;
+  width: 50%;
+  height: 90%;
   transform: translate(calc(-50% + var(--portrait-x)), var(--portrait-y)) scale(var(--portrait-scale));
   transform-origin: bottom center;
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 46% 52% at 50% 56%, rgba(2, 8, 22, 0.72) 0%, rgba(2, 10, 26, 0.42) 52%, rgba(2, 8, 22, 0) 78%),
-    radial-gradient(ellipse 56% 58% at 50% 42%, rgba(56, 189, 248, 0.16) 0%, rgba(14, 116, 255, 0.06) 55%, rgba(0, 0, 0, 0) 80%);
-  filter: blur(18px);
+    radial-gradient(ellipse 45% 52% at 50% 52%, rgba(2, 8, 22, 0.68) 0%, rgba(2, 10, 26, 0.34) 52%, rgba(2, 8, 22, 0) 78%),
+    radial-gradient(ellipse 64% 64% at 50% 44%, rgba(56, 189, 248, 0.24) 0%, rgba(22, 130, 255, 0.09) 54%, rgba(0, 0, 0, 0) 80%);
+  filter: blur(22px);
 }
 
 .hero-portrait-cutout {
   position: absolute;
-  bottom: 0;
+  bottom: -4%;
   left: 50%;
-  height: 86%;
+  height: 93%;
   width: auto;
   max-width: none;
   object-fit: contain;
@@ -727,9 +733,8 @@ body.design-mode .hero-layer-bar {
   z-index: 3;
   pointer-events: none;
   filter:
-    drop-shadow(0 0 24px rgba(56, 189, 248, 0.24))
-    drop-shadow(0 16px 34px rgba(1, 6, 18, 0.88))
-    drop-shadow(0 3px 10px rgba(0, 0, 0, 0.65));
+    drop-shadow(0 0 30px rgba(46, 174, 255, 0.24))
+    drop-shadow(0 18px 36px rgba(1, 6, 18, 0.86));
 }
 
 .hero-banner-vignette {
@@ -737,14 +742,14 @@ body.design-mode .hero-layer-bar {
   inset: 0;
   z-index: 4;
   background:
-    linear-gradient(180deg, rgba(5, 5, 7, 0.26) 0%, rgba(5, 5, 7, 0) 16%, rgba(5, 8, 18, 0.06) 62%, rgba(5, 7, 14, 0.62) 85%, var(--bg) 100%),
-    linear-gradient(90deg, var(--bg) 0%, rgba(5, 5, 7, 0) 9%, rgba(5, 5, 7, 0) 91%, var(--bg) 100%);
+    linear-gradient(180deg, rgba(5, 5, 7, 0.22) 0%, rgba(5, 5, 7, 0) 14%, rgba(5, 8, 18, 0.04) 64%, rgba(5, 7, 14, 0.58) 84%, var(--bg) 100%),
+    linear-gradient(90deg, var(--bg) 0%, rgba(5, 5, 7, 0) 8%, rgba(5, 5, 7, 0) 92%, var(--bg) 100%);
   pointer-events: none;
 }
 
 .hero-footer {
   position: relative;
-  margin-top: -36px;
+  margin-top: -42px;
   padding-bottom: 56px;
   display: flex;
   flex-wrap: wrap;
@@ -1999,74 +2004,11 @@ body.design-mode .hero-layer-bar {
   transform: translateX(-50%) translateY(0);
 }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 1080px) {
-  .experience-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .video-grid-reel {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 860px) {
-  .main-nav,
-  #nav-cv-btn {
-    display: none;
-  }
-  .mobile-menu-btn {
-    display: inline-flex;
-  }
-  .hero-footer {
-    margin-top: -12px;
-  }
-  .intro-block,
-  .skills-grid,
-  .video-grid-wide,
-  .contact-grid {
-    grid-template-columns: 1fr;
-  }
-  .skills-display {
-    margin-left: 0;
-  }
-  .experience-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .video-grid-reel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .contact-card {
-    padding: 32px 24px;
-  }
-  .lightbox-role-wrap {
-    text-align: left;
-  }
-}
-
-@media (max-width: 520px) {
-  .container {
-    padding: 0 16px;
-  }
-  .section {
-    padding: 64px 0;
-  }
-  .education-strip,
-  .ed-row-3 {
-    grid-template-columns: 1fr;
-    text-align: left;
-    gap: 12px;
-  }
-  .experience-grid {
-    grid-template-columns: 1fr;
-  }
-  .video-grid-reel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .video-card-body {
-    padding: 12px;
-  }
-  .video-desc {
-    display: none;
-  }
+/* ---------- Desktop-Parity Mobile View ----------
+   Viewport is locked to desktop width (width=1280) so phones and tablets
+   display the exact same layout, navigation bar, hero cover, 5-column
+   experience row, and multi-column video grids as desktop, with pinch-zoom. */
+.mobile-menu-btn,
+.mobile-drawer {
+  display: none !important;
 }
