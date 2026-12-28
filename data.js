@@ -1,19 +1,15 @@
 window.PORTFOLIO_DATA = {
   cms: {
     sheetId: "1hF0Mm2Ai1ryGXaKwkB43pLLUA6fMGaDdknpnJj9J_Fo",
-    sheetUrl: "https://docs.google.com/spreadsheets/d/1hF0Mm2Ai1ryGXaKwkB43pLLUA6fMGaDdknpnJj9J_Fo/edit"
+    sheetUrl: "https://docs.google.com/spreadsheets/d/1hF0Mm2Ai1ryGXaKwkB43pLLUA6fMGaDdknpnJj9J_Fo/edit",
+    githubEditUrl: "https://github.com/tramanhmarketing-cpu/tramanhmarketing-cpu.github.io/edit/main/data.js"
   },
   profile: {
-    heroHeadline: "HI, I'M TRÂM ANH",
-    heroTaglineLines: [
-      "VIDEO EDITOR &",
-      "CONTENT CREATOR",
-      "KỂ CHUYỆN BẰNG",
-      "NHỊP ĐIỆU & CẢM XÚC"
-    ],
-    heroImage: "assets/hero-portrait.jpg",
-    name: "Nguyễn Trâm Anh",
+    heroImage: "assets/hero-composite.jpg",
+    heroKicker: "VIDEO EDITOR · CONTENT CREATOR · TP. HỒ CHÍ MINH",
     displayName: "NGUYỄN TRÂM ANH",
+    heroLead: "KẾT HỢP TƯ DUY SÁNG TẠO NỘI DUNG VÀ KỸ THUẬT HẬU KỲ ĐỂ KỂ NHỮNG CÂU CHUYỆN GIÀU NHỊP ĐIỆU, CẢM XÚC VÀ ĐÚNG MỤC TIÊU THƯƠNG HIỆU.",
+    name: "Nguyễn Trâm Anh",
     role: "Video Editor & Content Creator",
     location: "PHÚ NHUẬN, TP. HỒ CHÍ MINH",
     email: "tramanh.marketing@gmail.com",
@@ -112,7 +108,6 @@ window.PORTFOLIO_DATA = {
     { id: "short-form", label: "SHORT-FORM" }
   ],
 
-  // 25 portfolio videos from Google Drive (TS Sports excluded per user request)
   videos: [
     {
       id: "film-tham-tu-kien",

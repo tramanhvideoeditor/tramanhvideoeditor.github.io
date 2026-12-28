@@ -2,7 +2,7 @@
   const DEFAULT_DATA = window.PORTFOLIO_DATA;
   if (!DEFAULT_DATA) return;
 
-  const STORAGE_KEY = "tram_anh_portfolio_draft_v5";
+  const STORAGE_KEY = "tram_anh_portfolio_draft_v6";
   let state = cloneData(DEFAULT_DATA);
   let activeCategory = "all";
   let currentPlaylist = state.videos;
@@ -13,11 +13,13 @@
   const header = document.getElementById("site-header");
   const mobileToggle = document.getElementById("mobile-menu-toggle");
   const mobileDrawer = document.getElementById("mobile-drawer");
-  const heroHeadlineEl = document.getElementById("hero-headline");
-  const heroTaglineEl = document.getElementById("hero-tagline");
   const heroPortraitEl = document.getElementById("hero-portrait-img");
+  const heroKickerEl = document.getElementById("hero-kicker");
+  const heroDisplayNameEl = document.getElementById("hero-display-name");
+  const heroLeadEl = document.getElementById("hero-lead");
   const heroWorksBtn = document.getElementById("hero-works-btn");
   const heroCvBtn = document.getElementById("hero-cv-btn");
+  const navCvBtn = document.getElementById("nav-cv-btn");
   const mobileCvLink = document.getElementById("mobile-cv-link");
   const contactCvCta = document.getElementById("contact-cv-cta");
   const bioGreetingEl = document.getElementById("bio-greeting");
@@ -61,11 +63,17 @@
   const closeEditorBtn = document.getElementById("close-editor-btn");
   const cmsSyncStatus = document.getElementById("cms-sync-status");
   const edVideoCount = document.getElementById("ed-video-count");
-  const edHeroHeadline = document.getElementById("ed-hero-headline");
-  const edHeroTagline = document.getElementById("ed-hero-tagline");
-  const edHeroUpload = document.getElementById("ed-hero-upload");
+  const edDisplayName = document.getElementById("ed-display-name");
+  const edHeroKicker = document.getElementById("ed-hero-kicker");
+  const edHeroLead = document.getElementById("ed-hero-lead");
   const edBioGreeting = document.getElementById("ed-bio-greeting");
   const edBioBody = document.getElementById("ed-bio-body");
+  const edEduSchool = document.getElementById("ed-edu-school");
+  const edEduMajor = document.getElementById("ed-edu-major");
+  const edEduPeriod = document.getElementById("ed-edu-period");
+  const edTools = document.getElementById("ed-tools");
+  const edSkillsVideo = document.getElementById("ed-skills-video");
+  const edSkillsSupport = document.getElementById("ed-skills-support");
   const edEmail = document.getElementById("ed-email");
   const edPhone = document.getElementById("ed-phone");
   const edLocation = document.getElementById("ed-location");
@@ -80,6 +88,7 @@
   const edAddVideoBtn = document.getElementById("ed-add-video-btn");
   const edVideoList = document.getElementById("ed-video-list");
   const edSyncSheetBtn = document.getElementById("ed-sync-sheet-btn");
+  const edCopyJsBtn = document.getElementById("ed-copy-js-btn");
   const edExportJsBtn = document.getElementById("ed-export-js-btn");
   const edResetBtn = document.getElementById("ed-reset-btn");
 
@@ -106,7 +115,6 @@
     return "";
   }
 
-  // Highlight Canva blue keywords cleanly inside Vietnamese bio
   function formatBioHtml(text) {
     let safe = escapeHtml(text);
     const highlights = [
@@ -129,23 +137,18 @@
         const parsed = JSON.parse(saved);
         if (parsed && parsed.profile && Array.isArray(parsed.videos)) {
           state = parsed;
-          cmsSyncStatus.textContent = "Đang dùng bản nháp chỉnh sửa trên trình duyệt";
+          cmsSyncStatus.textContent = "Đang xem bản nháp đã chỉnh sửa trên trình duyệt";
         }
       }
-    } catch {
-      // ignore invalid storage
-    }
+    } catch {}
   }
 
   function saveDraft() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore quota limits (e.g. very large uploaded image)
-    }
+    } catch {}
   }
 
-  // Live Google Sheets Sync via public GViz JSON (works cleanly once sheet is shared "Anyone with link -> Viewer")
   async function fetchSheetTab(sheetId, tabName) {
     const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
     const res = await fetch(url, { mode: "cors", credentials: "omit" });
@@ -171,19 +174,16 @@
         fetchSheetTab(sheetId, "Video")
       ]);
 
-      // Parse ThongTin key-value pairs
       const map = {};
       infoRows.forEach((row) => {
         if (row[0] && row[0] !== "Truong") map[row[0].trim()] = (row[1] || "").trim();
       });
 
-      if (map.heroHeadline) state.profile.heroHeadline = map.heroHeadline;
-      if (map.heroTagline) {
-        state.profile.heroTaglineLines = map.heroTagline.includes("\n")
-          ? map.heroTagline.split("\n").map((s) => s.trim()).filter(Boolean)
-          : [map.heroTagline];
+      if (map.name) {
+        state.profile.name = map.name;
+        state.profile.displayName = map.name.toUpperCase();
       }
-      if (map.name) state.profile.name = map.name;
+      if (map.heroTagline) state.profile.heroLead = map.heroTagline;
       if (map.location) state.profile.location = map.location;
       if (map.email) state.profile.email = map.email;
       if (map.phone) {
@@ -207,7 +207,6 @@
         state.profile.skills[1].items = map.skillsSupport.split("|").map((s) => s.trim()).filter(Boolean);
       }
 
-      // Parse KinhNghiem
       const parsedExp = expRows
         .filter((r) => r[0] && r[0] !== "CongTy")
         .map((r) => ({
@@ -220,7 +219,6 @@
         }));
       if (parsedExp.length) state.profile.experience = parsedExp;
 
-      // Parse Video
       const labelByCat = {
         film: "FILM",
         commercial: "COMMERCIAL",
@@ -247,27 +245,27 @@
         });
       if (parsedVideos.length) state.videos = parsedVideos;
 
-      try { localStorage.setItem("tram_anh_sheet_sync_enabled", "1"); } catch {}
       cmsSyncStatus.textContent = "Đã đồng bộ trực tiếp từ Google Sheets ✓";
       renderAll();
       if (explicit) showToast("Đã tải dữ liệu mới nhất từ Google Sheets!");
     } catch {
       if (explicit) {
-        showToast("Hãy bật Chia sẻ (Bất kỳ ai có đường liên kết -> Người xem) trên Google Sheet trước nhé!");
+        showToast("Hãy bật Chia sẻ (Bất kỳ ai có đường liên kết → Người xem) trên Google Sheet trước nhé!");
       }
     }
   }
 
-  // Render entire page from current state
   function renderProfile() {
     const p = state.profile;
-    heroHeadlineEl.textContent = p.heroHeadline;
-    heroTaglineEl.innerHTML = (p.heroTaglineLines || []).map(escapeHtml).join("<br />");
     if (p.heroImage) {
-      heroPortraitEl.src = p.heroImage.startsWith("data:") ? p.heroImage : `${p.heroImage}?v=4`;
+      heroPortraitEl.src = p.heroImage.startsWith("data:") ? p.heroImage : `${p.heroImage}?v=6`;
     }
+    heroKickerEl.textContent = p.heroKicker || "";
+    heroDisplayNameEl.textContent = p.displayName || p.name || "";
+    heroLeadEl.textContent = p.heroLead || "";
     heroWorksBtn.textContent = `${state.videos.length} DỰ ÁN`;
     heroCvBtn.href = p.cvUrl;
+    navCvBtn.href = p.cvUrl;
     mobileCvLink.href = p.cvUrl;
     contactCvCta.href = p.cvUrl;
 
@@ -480,13 +478,20 @@
     document.body.style.overflow = "";
   }
 
-  // Visual Editor Drawer logic
+  // Visual Editor
   function syncEditorFields() {
     const p = state.profile;
-    edHeroHeadline.value = p.heroHeadline || "";
-    edHeroTagline.value = (p.heroTaglineLines || []).join("\n");
+    edDisplayName.value = p.displayName || p.name || "";
+    edHeroKicker.value = p.heroKicker || "";
+    edHeroLead.value = p.heroLead || "";
     edBioGreeting.value = p.bioGreeting || "";
     edBioBody.value = (p.bioParagraphs || []).join("\n");
+    edEduSchool.value = (p.education && p.education.school) || "";
+    edEduMajor.value = (p.education && p.education.major) || "";
+    edEduPeriod.value = (p.education && p.education.period) || "";
+    edTools.value = (p.tools || []).join(", ");
+    edSkillsVideo.value = (p.skills && p.skills[0] ? p.skills[0].items : []).join("\n");
+    edSkillsSupport.value = (p.skills && p.skills[1] ? p.skills[1].items : []).join("\n");
     edEmail.value = p.email || "";
     edPhone.value = p.phone || "";
     edLocation.value = p.location || "";
@@ -556,6 +561,10 @@
     document.body.style.overflow = "";
   }
 
+  function buildDataJsCode() {
+    return `window.PORTFOLIO_DATA = ${JSON.stringify(state, null, 2)};\n`;
+  }
+
   // Event wiring
   window.addEventListener("scroll", () => {
     header.classList.toggle("scrolled", window.scrollY > 24);
@@ -606,32 +615,27 @@
     });
   });
 
-  edHeroUpload.addEventListener("change", (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      state.profile.heroImage = String(reader.result);
-      saveDraft();
-      renderProfile();
-      showToast("Đã cập nhật ảnh chân dung xem trước!");
-    };
-    reader.readAsDataURL(file);
-  });
-
   edApplyProfile.addEventListener("click", () => {
-    state.profile.heroHeadline = edHeroHeadline.value.trim() || state.profile.heroHeadline;
-    state.profile.heroTaglineLines = edHeroTagline.value.split("\n").map((s) => s.trim()).filter(Boolean);
-    state.profile.bioGreeting = edBioGreeting.value.trim();
-    state.profile.bioParagraphs = edBioBody.value.split("\n").map((s) => s.trim()).filter(Boolean);
-    state.profile.email = edEmail.value.trim();
-    state.profile.phone = edPhone.value.trim();
-    state.profile.phoneRaw = state.profile.phone.replace(/\s+/g, "");
-    state.profile.location = edLocation.value.trim();
-    state.profile.cvUrl = edCvUrl.value.trim();
+    const p = state.profile;
+    p.displayName = edDisplayName.value.trim() || p.displayName;
+    p.heroKicker = edHeroKicker.value.trim();
+    p.heroLead = edHeroLead.value.trim();
+    p.bioGreeting = edBioGreeting.value.trim();
+    p.bioParagraphs = edBioBody.value.split("\n").map((s) => s.trim()).filter(Boolean);
+    p.education.school = edEduSchool.value.trim();
+    p.education.major = edEduMajor.value.trim();
+    p.education.period = edEduPeriod.value.trim();
+    p.tools = edTools.value.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+    if (p.skills[0]) p.skills[0].items = edSkillsVideo.value.split("\n").map((s) => s.trim()).filter(Boolean);
+    if (p.skills[1]) p.skills[1].items = edSkillsSupport.value.split("\n").map((s) => s.trim()).filter(Boolean);
+    p.email = edEmail.value.trim();
+    p.phone = edPhone.value.trim();
+    p.phoneRaw = p.phone.replace(/\s+/g, "");
+    p.location = edLocation.value.trim();
+    p.cvUrl = edCvUrl.value.trim();
     saveDraft();
     renderAll();
-    showToast("Đã cập nhật thông tin Portfolio!");
+    showToast("Đã cập nhật xem trước! Vào tab 'Lưu lên Web' để xuất bản vĩnh viễn.");
   });
 
   edNewCat.addEventListener("change", () => {
@@ -671,27 +675,30 @@
     edNewDrive.value = "";
     saveDraft();
     renderAll();
-    showToast("Đã thêm video mới vào Portfolio!");
+    showToast("Đã thêm video mới! Vào tab 'Lưu lên Web' để xuất bản vĩnh viễn.");
   });
 
   edSyncSheetBtn.addEventListener("click", () => syncFromGoogleSheets(true));
 
+  edCopyJsBtn.addEventListener("click", () => {
+    copyText(buildDataJsCode(), "Đã sao chép mã data.js! Giờ mở GitHub dán đè và bấm Commit changes.");
+  });
+
   edExportJsBtn.addEventListener("click", () => {
-    const content = `window.PORTFOLIO_DATA = ${JSON.stringify(state, null, 2)};\n`;
-    const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+    const blob = new Blob([buildDataJsCode()], { type: "application/javascript;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "data.js";
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Đã tải file data.js mới!");
+    showToast("Đã tải file data.js về máy!");
   });
 
   edResetBtn.addEventListener("click", () => {
     localStorage.removeItem(STORAGE_KEY);
     state = cloneData(DEFAULT_DATA);
-    cmsSyncStatus.textContent = "Đang sử dụng dữ liệu mặc định (data.js)";
+    cmsSyncStatus.textContent = "Đã khôi phục dữ liệu gốc trên web";
     renderAll();
     showToast("Đã khôi phục nội dung mặc định.");
   });
@@ -706,12 +713,12 @@
     }
   });
 
-  async function copyText(val) {
+  async function copyText(val, customMsg) {
     try {
       await navigator.clipboard.writeText(val);
-      showToast(`Đã sao chép: ${val}`);
+      showToast(customMsg || `Đã sao chép: ${val}`);
     } catch {
-      showToast(val);
+      showToast(customMsg || val);
     }
   }
 
@@ -719,17 +726,17 @@
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3000);
   }
 
   // Init
   loadSavedDraft();
   renderAll();
   const params = new URLSearchParams(window.location.search);
-  if (params.get("sheet") === "1" || localStorage.getItem("tram_anh_sheet_sync_enabled") === "1") {
-    syncFromGoogleSheets(false);
-  }
   if (params.get("edit") === "1") {
     openEditor();
+  } else {
+    // Auto-sync live edits from Google Sheets for every visitor once the Sheet is link-shared
+    syncFromGoogleSheets(false);
   }
 })();

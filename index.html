@@ -4,18 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nguyễn Trâm Anh — Video Editor &amp; Content Creator Portfolio</title>
-  <meta name="description" content="Portfolio chính thức của Nguyễn Trâm Anh — Video Editor & Content Creator tại TP. Hồ Chí Minh. Tổng hợp các dự án Film, Commercial TVC, Interview, Talking Head và Short-Form." />
+  <meta name="description" content="Portfolio chính thức của Nguyễn Trâm Anh — Video Editor & Content Creator tại TP. Hồ Chí Minh. Tổng hợp các dự án Film, Commercial TVC, Behind The Scenes, Interview, Talking Head và Short-Form." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050507'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='28' fill='%235ce1e6'%3ETA%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
-  <!-- Minimalist Spaced Top Navigation (matching reference layout) -->
+  <!-- Clean Top Header (matching user reference screenshot) -->
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <nav class="spaced-nav" id="main-nav" aria-label="Điều hướng chính">
+      <a href="#top" class="brand-mark" aria-label="Nguyễn Trâm Anh Portfolio">
+        <span class="brand-name">TRÂM ANH</span>
+        <span class="brand-sub">VIDEO EDITOR</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
         <a href="#about">GIỚI THIỆU</a>
         <a href="#skills">KỸ NĂNG</a>
         <a href="#experience">KINH NGHIỆM</a>
@@ -23,8 +28,16 @@
         <a href="#contact">LIÊN HỆ</a>
       </nav>
 
-      <div class="mobile-header-bar">
-        <a href="#top" class="mobile-brand">TRÂM ANH</a>
+      <div class="header-actions">
+        <a
+          id="nav-cv-btn"
+          href="https://drive.google.com/file/d/190BhRVYPPYDPsVd6QNLhHfk6fInbT_NI/view"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-cv-btn"
+        >
+          XEM CV (PDF)
+        </a>
         <button
           id="mobile-menu-toggle"
           class="mobile-menu-btn"
@@ -58,56 +71,48 @@
   </header>
 
   <main id="top">
-    <!-- Minimalist Dark Studio Hero (Reference Style + Full Torso Cutout + Canva Gradient) -->
+    <!-- Full-Bleed Canva PORTFOLIO Hero (User Portrait without CRBN logo + Blurred Pinterest CRT TV Background) -->
     <section class="hero" aria-label="Trang bìa Portfolio">
-      <div class="container hero-shell">
-        <h1 class="hero-mega-title canva-gradient-lr" id="hero-headline">HI, I'M TRÂM ANH</h1>
+      <div class="hero-banner-stage">
+        <img
+          id="hero-portrait-img"
+          src="assets/hero-composite.jpg?v=6"
+          alt="Nguyễn Trâm Anh — Video Editor &amp; Content Creator Portfolio"
+          class="hero-banner-img"
+          fetchpriority="high"
+        />
+        <div class="hero-banner-vignette" aria-hidden="true"></div>
+      </div>
 
-        <div class="hero-stage">
-          <div class="hero-ambient-glow" aria-hidden="true"></div>
-          <div class="hero-portrait-frame">
-            <img
-              id="hero-portrait-img"
-              src="assets/hero-portrait.jpg?v=4"
-              alt="Nguyễn Trâm Anh — Video Editor &amp; Content Creator"
-              class="hero-portrait"
-              fetchpriority="high"
-            />
-            <div class="hero-portrait-fade" aria-hidden="true"></div>
-          </div>
+      <div class="container hero-footer">
+        <div class="hero-identity">
+          <p class="hero-kicker" id="hero-kicker">VIDEO EDITOR · CONTENT CREATOR · TP. HỒ CHÍ MINH</p>
+          <h1 class="hero-name canva-gradient-lr" id="hero-display-name">NGUYỄN TRÂM ANH</h1>
+          <p class="hero-lead" id="hero-lead">
+            KẾT HỢP TƯ DUY SÁNG TẠO NỘI DUNG VÀ KỸ THUẬT HẬU KỲ ĐỂ KỂ NHỮNG CÂU CHUYỆN GIÀU NHỊP ĐIỆU, CẢM XÚC VÀ ĐÚNG MỤC TIÊU THƯƠNG HIỆU.
+          </p>
+        </div>
 
-          <!-- Bottom-left concise editorial tagline -->
-          <div class="hero-corner-left">
-            <p class="hero-tagline" id="hero-tagline">
-              VIDEO EDITOR &amp;<br />
-              CONTENT CREATOR<br />
-              KỂ CHUYỆN BẰNG<br />
-              NHỊP ĐIỆU &amp; CẢM XÚC
-            </p>
-          </div>
-
-          <!-- Bottom-right glowing electric-blue pill CTAs -->
-          <div class="hero-corner-right">
-            <a href="#contact" class="pill-btn pill-primary" id="hero-contact-btn">LIÊN HỆ NGAY</a>
-            <div class="pill-group" role="group" aria-label="Hành động nhanh">
-              <a href="#works" class="pill-seg pill-seg-active" id="hero-works-btn">25 DỰ ÁN</a>
-              <a
-                id="hero-cv-btn"
-                href="https://drive.google.com/file/d/190BhRVYPPYDPsVd6QNLhHfk6fInbT_NI/view"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="pill-seg"
-              >
-                CV
-              </a>
-            </div>
+        <div class="hero-cta-group">
+          <a href="#contact" class="pill-btn pill-primary" id="hero-contact-btn">LIÊN HỆ NGAY</a>
+          <div class="pill-group" role="group" aria-label="Hành động nhanh">
+            <a href="#works" class="pill-seg pill-seg-active" id="hero-works-btn">25 DỰ ÁN</a>
+            <a
+              id="hero-cv-btn"
+              href="https://drive.google.com/file/d/190BhRVYPPYDPsVd6QNLhHfk6fInbT_NI/view"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-seg"
+            >
+              CV
+            </a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Introduction & Education (Canva-exact typography & gradient) -->
-    <section class="section" id="about">
+    <section class="section section-divider" id="about">
       <div class="container">
         <div class="intro-block">
           <h2 class="canva-display canva-gradient-lr intro-display">INTRO<br />DUCTION</h2>
@@ -160,7 +165,7 @@
       </div>
     </section>
 
-    <!-- Selected Video Works (Canva Section Gradients: FILM, COMMERCIAL, SOCIAL CONTENT, SHORT-FORM) -->
+    <!-- Selected Video Works (Canva Section Gradients) -->
     <section class="section section-divider" id="works">
       <div class="container">
         <div class="section-heading-row">
@@ -254,7 +259,7 @@
           <button type="button" class="icon-btn" id="lightbox-prev" aria-label="Video trước" title="Video trước (←)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           </button>
-          <span class="lightbox-counter" id="lightbox-counter">1 / 23</span>
+          <span class="lightbox-counter" id="lightbox-counter">1 / 25</span>
           <button type="button" class="icon-btn" id="lightbox-next" aria-label="Video tiếp theo" title="Video tiếp theo (→)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
           </button>
@@ -293,14 +298,14 @@
     </div>
   </div>
 
-  <!-- Built-in Visual Editor Drawer (Accessible via Footer button or ?edit=1) -->
+  <!-- Built-in Visual Editor Drawer (Accessible via ?edit=1 or Footer button) -->
   <aside class="editor-modal" id="editor-modal" role="dialog" aria-modal="true" aria-label="Trình chỉnh sửa Portfolio" hidden>
     <div class="editor-backdrop" id="editor-backdrop"></div>
     <div class="editor-drawer">
       <div class="editor-header">
         <div>
           <h2 class="editor-title">CHỈNH SỬA PORTFOLIO</h2>
-          <p class="editor-status" id="cms-sync-status">Đang sử dụng dữ liệu cục bộ (data.js)</p>
+          <p class="editor-status" id="cms-sync-status">Đang sử dụng dữ liệu trên web (data.js)</p>
         </div>
         <button type="button" class="icon-btn" id="close-editor-btn" aria-label="Đóng trình chỉnh sửa">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -310,23 +315,23 @@
       <div class="editor-tabs" role="tablist">
         <button type="button" class="ed-tab active" data-ed-tab="profile">Thông tin</button>
         <button type="button" class="ed-tab" data-ed-tab="videos">Video (<span id="ed-video-count">25</span>)</button>
-        <button type="button" class="ed-tab" data-ed-tab="sync">Google Sheets &amp; Xuất file</button>
+        <button type="button" class="ed-tab" data-ed-tab="sync">Lưu lên Web</button>
       </div>
 
       <div class="editor-body">
-        <!-- Tab 1: Profile & Hero -->
+        <!-- Tab 1: Profile, Education, Skills, Contact -->
         <div class="ed-panel" id="ed-panel-profile">
           <label class="ed-field">
-            <span>Tiêu đề lớn trang bìa</span>
-            <input type="text" id="ed-hero-headline" />
+            <span>Họ tên hiển thị dưới bìa</span>
+            <input type="text" id="ed-display-name" />
           </label>
           <label class="ed-field">
-            <span>Dòng mô tả góc trái (mỗi dòng 1 câu ngắn)</span>
-            <textarea id="ed-hero-tagline" rows="4"></textarea>
+            <span>Dòng chức danh &amp; địa điểm</span>
+            <input type="text" id="ed-hero-kicker" />
           </label>
           <label class="ed-field">
-            <span>Thay ảnh chân dung trang bìa (xem trước ngay)</span>
-            <input type="file" id="ed-hero-upload" accept="image/*" />
+            <span>Mô tả ngắn dưới tên</span>
+            <textarea id="ed-hero-lead" rows="3"></textarea>
           </label>
           <label class="ed-field">
             <span>Câu chào phần Giới thiệu</span>
@@ -335,6 +340,32 @@
           <label class="ed-field">
             <span>Nội dung Giới thiệu (mỗi đoạn 1 dòng)</span>
             <textarea id="ed-bio-body" rows="5"></textarea>
+          </label>
+          <div class="ed-row-3">
+            <label class="ed-field">
+              <span>Học vấn</span>
+              <input type="text" id="ed-edu-school" />
+            </label>
+            <label class="ed-field">
+              <span>Chuyên ngành</span>
+              <input type="text" id="ed-edu-major" />
+            </label>
+            <label class="ed-field">
+              <span>Thời gian</span>
+              <input type="text" id="ed-edu-period" />
+            </label>
+          </div>
+          <label class="ed-field">
+            <span>Phần mềm sử dụng (ngăn cách bởi dấu phẩy)</span>
+            <input type="text" id="ed-tools" />
+          </label>
+          <label class="ed-field">
+            <span>Kỹ năng Sản xuất &amp; Hậu kỳ (mỗi ý 1 dòng)</span>
+            <textarea id="ed-skills-video" rows="3"></textarea>
+          </label>
+          <label class="ed-field">
+            <span>Kỹ năng bổ trợ (mỗi ý 1 dòng)</span>
+            <textarea id="ed-skills-support" rows="4"></textarea>
           </label>
           <div class="ed-row-2">
             <label class="ed-field">
@@ -355,7 +386,7 @@
             <input type="url" id="ed-cv-url" />
           </label>
           <button type="button" class="pill-btn pill-primary ed-full-btn" id="ed-apply-profile">
-            ÁP DỤNG THAY ĐỔI NGAY
+            XEM TRƯỚC THAY ĐỔI NGAY
           </button>
         </div>
 
@@ -385,11 +416,11 @@
             </div>
             <label class="ed-field">
               <span>Khách hàng / Thương hiệu</span>
-              <input type="text" id="ed-new-client" placeholder="VD: TS SPORTS CLUB" />
+              <input type="text" id="ed-new-client" placeholder="VD: HISPORTS VIETNAM" />
             </label>
             <label class="ed-field">
               <span>Tên dự án / Video</span>
-              <input type="text" id="ed-new-title" placeholder="VD: RECAP GIẢI PICKLEBALL" />
+              <input type="text" id="ed-new-title" placeholder="VD: HIGHLIGHT BÓNG JOOLA" />
             </label>
             <label class="ed-field">
               <span>Vai trò</span>
@@ -408,12 +439,12 @@
           <div id="ed-video-list" class="ed-video-list"></div>
         </div>
 
-        <!-- Tab 3: Google Sheets Sync & Export -->
+        <!-- Tab 3: Save Permanently to Web (Google Sheets or GitHub) -->
         <div class="ed-panel" id="ed-panel-sync" hidden>
           <div class="ed-info-card">
-            <h3 class="ed-subhead">Chỉnh sửa trực tiếp bằng Google Sheets</h3>
+            <h3 class="ed-subhead">Cách 1 (Dễ nhất): Sửa trực tiếp bằng Google Sheets</h3>
             <p class="ed-note">
-              Mọi thông tin &amp; 23 video đã được đồng bộ sẵn vào bảng tính Google Sheets trong tài khoản của bạn. Sau khi bật chia sẻ <strong>“Bất kỳ ai có đường liên kết → Người xem”</strong> trên bảng tính, web sẽ tự cập nhật mỗi lần bạn sửa trong Sheet.
+              Mở bảng tính bên dưới → nhấn <strong>Chia sẻ (Share) → Bất kỳ ai có đường liên kết (Người xem)</strong> (chỉ bật 1 lần). Từ đó mọi chỉnh sửa trong Google Sheets sẽ <strong>tự động hiển thị cho tất cả mọi người</strong> mở web của bạn!
             </p>
             <div class="ed-btn-stack">
               <a
@@ -423,25 +454,37 @@
                 rel="noopener noreferrer"
                 class="pill-btn pill-primary ed-full-btn"
               >
-                MỞ BẢNG TÍNH GOOGLE SHEETS ↗
+                MỞ GOOGLE SHEETS CHỈNH SỬA ↗
               </a>
               <button type="button" class="pill-btn pill-outline ed-full-btn" id="ed-sync-sheet-btn">
-                TẢI LẠI DỮ LIỆU TỪ GOOGLE SHEETS
+                KIỂM TRA ĐỒNG BỘ GOOGLE SHEETS
               </button>
             </div>
           </div>
 
           <div class="ed-info-card" style="margin-top: 16px;">
-            <h3 class="ed-subhead">Xuất file cập nhật cho web tĩnh</h3>
+            <h3 class="ed-subhead">Cách 2: Lưu bản sửa trực quan này lên GitHub</h3>
             <p class="ed-note">
-              Tải file <code>data.js</code> đã chỉnh sửa để thay trực tiếp vào thư mục web (GitHub Pages / Netlify / Cloud Run).
+              Sau khi sửa ở tab <strong>Thông tin</strong> / <strong>Video</strong>, bấm <strong>Sao chép mã data.js</strong> → mở trang GitHub → chọn hết và dán đè (<code>Ctrl+A</code>, <code>Ctrl+V</code>) → bấm <strong>Commit changes</strong>. Web thật sẽ cập nhật sau 30 giây.
             </p>
             <div class="ed-btn-stack">
-              <button type="button" class="pill-btn pill-outline ed-full-btn" id="ed-export-js-btn">
-                TẢI FILE DATA.JS MỚI
+              <button type="button" class="pill-btn pill-primary ed-full-btn" id="ed-copy-js-btn">
+                1. SAO CHÉP MÃ DATA.JS MỚI
+              </button>
+              <a
+                id="ed-github-btn"
+                href="https://github.com/tramanhmarketing-cpu/tramanhmarketing-cpu.github.io/edit/main/data.js"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pill-btn pill-outline ed-full-btn"
+              >
+                2. MỞ GITHUB ĐỂ LƯU VĨNH VIỄN ↗
+              </a>
+              <button type="button" class="copy-btn ed-full-btn" id="ed-export-js-btn">
+                TẢI FILE DATA.JS VỀ MÁY
               </button>
               <button type="button" class="copy-btn ed-full-btn" id="ed-reset-btn">
-                KHÔI PHỤC NỘI DUNG MẶC ĐỊNH
+                KHÔI PHỤC BẢN GỐC
               </button>
             </div>
           </div>
@@ -453,7 +496,7 @@
   <!-- Toast notification -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

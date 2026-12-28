@@ -1,6 +1,6 @@
 /* ==========================================================================
    Nguyễn Trâm Anh — Video Editor & Content Creator Portfolio
-   Minimalist Jet-Black Studio Hero + Canva-Exact Typography & Blue Gradients
+   Full-Bleed Canva PORTFOLIO Hero + Canva Typography & Cyan-Blue Gradients
    ========================================================================== */
 
 :root {
@@ -105,7 +105,7 @@ button {
   display: inline-block;
 }
 
-/* ---------- Minimalist Spaced Navigation (Reference Style) ---------- */
+/* ---------- Header (Matching User Screenshot) ---------- */
 .site-header {
   position: fixed;
   top: 0;
@@ -113,10 +113,10 @@ button {
   right: 0;
   z-index: 60;
   height: var(--header-h);
-  background: rgba(5, 5, 7, 0.72);
+  background: rgba(5, 5, 7, 0.78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -129,54 +129,82 @@ button {
   height: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
-}
-
-.spaced-nav {
-  width: 100%;
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 20px;
 }
 
-.spaced-nav a {
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: rgba(255, 255, 255, 0.78);
-  transition: color 0.2s ease;
-  padding: 6px 2px;
+.brand-mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
-.spaced-nav a:hover,
-.spaced-nav a:focus-visible {
-  color: var(--canva-cyan);
-}
-
-.mobile-header-bar {
-  display: none;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.mobile-brand {
+.brand-name {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 0.92rem;
-  letter-spacing: 0.14em;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
   color: #ffffff;
 }
 
+.brand-sub {
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--canva-cyan);
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.main-nav a {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.2s ease;
+}
+
+.main-nav a:hover,
+.main-nav a:focus-visible {
+  color: var(--canva-cyan);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-cv-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-cv-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--canva-cyan);
+}
+
 .mobile-menu-btn {
+  display: none;
   width: 40px;
   height: 40px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
-  display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -212,7 +240,7 @@ button {
 
 .drawer-link {
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   padding: 8px 0;
@@ -224,7 +252,7 @@ button {
   justify-content: center;
 }
 
-/* ---------- Pill Buttons (Matching Reference Glow Pills) ---------- */
+/* ---------- Pill Buttons ---------- */
 .pill-btn {
   display: inline-flex;
   align-items: center;
@@ -249,7 +277,7 @@ button {
   background: linear-gradient(90deg, #1b88ff 0%, #3fb5ff 100%);
   color: #ffffff;
   border-color: rgba(116, 236, 255, 0.45);
-  box-shadow: 0 0 28px rgba(27, 136, 255, 0.45);
+  box-shadow: 0 0 28px rgba(27, 136, 255, 0.42);
 }
 
 .pill-primary:hover {
@@ -296,109 +324,86 @@ button {
   color: #ffffff;
 }
 
-/* ---------- Minimalist Studio Hero (Reference Style) ---------- */
+/* ---------- Restored Full-Bleed Canva PORTFOLIO Hero ---------- */
 .hero {
+  padding-top: var(--header-h);
   background: var(--bg);
-  padding-top: calc(var(--header-h) + 18px);
-  padding-bottom: 24px;
+}
+
+.hero-banner-stage {
   position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
   overflow: hidden;
+  background: #02050a;
 }
 
-.hero-shell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.hero-mega-title {
-  margin: 0;
+.hero-banner-img {
   width: 100%;
-  text-align: center;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: clamp(2.5rem, 8.2vw, 6.9rem);
-  line-height: 0.92;
-  letter-spacing: -0.025em;
-  text-transform: uppercase;
-  position: relative;
-  z-index: 2;
-  user-select: none;
+  aspect-ratio: 16 / 9;
+  max-height: 76vh;
+  object-fit: cover;
+  object-position: center 20%;
 }
 
-.hero-stage {
-  position: relative;
-  width: 100%;
-  min-height: clamp(410px, 60vh, 590px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin-top: clamp(6px, 1.5vw, 18px);
-}
-
-.hero-ambient-glow {
-  position: absolute;
-  width: min(560px, 84vw);
-  height: min(460px, 60vh);
-  top: 46%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(38, 168, 255, 0.22) 0%, rgba(0, 102, 204, 0.08) 46%, rgba(5, 5, 7, 0) 74%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.hero-portrait-frame {
-  position: relative;
-  z-index: 2;
-  width: clamp(280px, 34vw, 440px);
-  display: flex;
-  justify-content: center;
-}
-
-.hero-portrait {
-  width: 100%;
-  height: auto;
-  max-height: 62vh;
-  object-fit: contain;
-  object-position: bottom center;
-  display: block;
-}
-
-.hero-portrait-fade {
+.hero-banner-vignette {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(5, 5, 7, 0) 72%, rgba(5, 5, 7, 0.82) 92%, var(--bg) 100%),
-    linear-gradient(90deg, var(--bg) 0%, rgba(5, 5, 7, 0) 10%, rgba(5, 5, 7, 0) 90%, var(--bg) 100%);
+    linear-gradient(180deg, rgba(5, 5, 7, 0.28) 0%, rgba(5, 5, 7, 0) 18%, rgba(5, 5, 7, 0.1) 66%, var(--bg) 100%),
+    linear-gradient(90deg, var(--bg) 0%, rgba(5, 5, 7, 0) 9%, rgba(5, 5, 7, 0) 91%, var(--bg) 100%);
   pointer-events: none;
 }
 
-.hero-corner-left {
-  position: absolute;
-  left: 0;
-  bottom: 24px;
-  z-index: 3;
-  max-width: 240px;
-}
-
-.hero-tagline {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.84);
-}
-
-.hero-corner-right {
-  position: absolute;
-  right: 0;
-  bottom: 24px;
-  z-index: 3;
+.hero-footer {
+  position: relative;
+  margin-top: -36px;
+  padding-bottom: 56px;
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 32px;
+  z-index: 2;
+}
+
+.hero-identity {
+  max-width: 680px;
+}
+
+.hero-kicker {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--canva-cyan);
+}
+
+.hero-name {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.hero-lead {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  max-width: 60ch;
+}
+
+.hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -500,7 +505,7 @@ button {
   color: var(--text-secondary);
 }
 
-/* ---------- Skills (Right-aligned Canva Heading + Blue Subheadings) ---------- */
+/* ---------- Skills ---------- */
 .skills-header {
   display: flex;
   flex-wrap: wrap;
@@ -584,7 +589,7 @@ button {
   font-weight: 700;
 }
 
-/* ---------- Experience (5 Canva Brand Cards) ---------- */
+/* ---------- Experience ---------- */
 .experience-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -662,7 +667,7 @@ button {
   color: var(--text-secondary);
 }
 
-/* ---------- Works & Canva Gradient Category Titles ---------- */
+/* ---------- Works ---------- */
 .filter-bar-wrap {
   position: sticky;
   top: var(--header-h);
@@ -1255,7 +1260,7 @@ button {
 .editor-drawer {
   position: relative;
   z-index: 2;
-  width: min(500px, 100vw);
+  width: min(520px, 100vw);
   height: 100%;
   background: #0c1017;
   border-left: 1px solid var(--border-strong);
@@ -1355,6 +1360,12 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.ed-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .ed-full-btn {
@@ -1488,28 +1499,15 @@ button {
 }
 
 @media (max-width: 860px) {
-  .spaced-nav {
+  .main-nav,
+  #nav-cv-btn {
     display: none;
   }
-  .mobile-header-bar {
-    display: flex;
+  .mobile-menu-btn {
+    display: inline-flex;
   }
-  .hero-stage {
-    flex-direction: column;
-    align-items: center;
-    min-height: auto;
-    gap: 20px;
-    padding-bottom: 12px;
-  }
-  .hero-portrait-frame {
-    width: min(320px, 78vw);
-  }
-  .hero-corner-left,
-  .hero-corner-right {
-    position: static;
-    max-width: 100%;
-    text-align: center;
-    justify-content: center;
+  .hero-footer {
+    margin-top: -12px;
   }
   .intro-block,
   .skills-grid,
@@ -1541,10 +1539,11 @@ button {
   .section {
     padding: 64px 0;
   }
-  .education-strip {
+  .education-strip,
+  .ed-row-3 {
     grid-template-columns: 1fr;
     text-align: left;
-    gap: 16px;
+    gap: 12px;
   }
   .experience-grid {
     grid-template-columns: 1fr;
