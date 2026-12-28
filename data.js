@@ -4,6 +4,25 @@ window.PORTFOLIO_DATA = {
     sheetUrl: "https://docs.google.com/spreadsheets/d/1hF0Mm2Ai1ryGXaKwkB43pLLUA6fMGaDdknpnJj9J_Fo/edit",
     githubEditUrl: "https://github.com/tramanhmarketing-cpu/tramanhmarketing-cpu.github.io/edit/main/data.js"
   },
+  design: {
+    fontDisplay: "Montserrat",
+    fontBody: "Barlow Condensed",
+    bgColor: "#050507",
+    accentColor: "#168bff",
+    gradStart: "#74ecff",
+    gradEnd: "#0066cc",
+    gradAngle: 90,
+    displayScale: 100,
+    bodySize: 18,
+    sectionPadding: 92,
+    heroHeightVh: 76,
+    heroPosY: 20,
+    heroZoom: 100,
+    colsWide: 2,
+    colsReel: 4,
+    sectionOrder: ["about", "skills", "experience", "works", "contact"],
+    elements: {}
+  },
   profile: {
     heroImage: "assets/hero-composite.jpg",
     heroKicker: "VIDEO EDITOR · CONTENT CREATOR · TP. HỒ CHÍ MINH",
