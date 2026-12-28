@@ -2,7 +2,10 @@
   const DEFAULT_DATA = window.PORTFOLIO_DATA;
   if (!DEFAULT_DATA) return;
 
-  const STORAGE_KEY = "tram_anh_portfolio_draft_v7";
+  const STORAGE_KEY = "tram_anh_portfolio_draft_v9";
+  const ASSET_VER = "9";
+  const MAX_HISTORY = 60;
+
   const DEFAULT_DESIGN = {
     fontDisplay: "Montserrat",
     fontBody: "Barlow Condensed",
@@ -15,11 +18,17 @@
     bodySize: 18,
     sectionPadding: 92,
     heroHeightVh: 76,
-    heroPosY: 20,
+    heroPosY: 50,
     heroZoom: 100,
+    portraitScale: 100,
+    portraitX: 0,
+    portraitY: 0,
+    portraitHidden: false,
     colsWide: 2,
     colsReel: 4,
     sectionOrder: ["about", "skills", "experience", "works", "contact"],
+    hiddenSections: [],
+    customFonts: [],
     elements: {}
   };
 
@@ -32,8 +41,7 @@
   };
 
   let state = cloneData(DEFAULT_DATA);
-  state.design = Object.assign(cloneData(DEFAULT_DESIGN), state.design || {});
-  if (!state.design.elements) state.design.elements = {};
+  normalizeDesignState();
 
   let activeCategory = "all";
   let currentPlaylist = state.videos;
@@ -42,17 +50,21 @@
   let isDesignMode = false;
   let selectedElId = null;
 
+  // Undo / Redo history stack
+  let undoStack = [];
+  let redoStack = [];
+
   // DOM refs
   const header = document.getElementById("site-header");
   const mobileToggle = document.getElementById("mobile-menu-toggle");
   const mobileDrawer = document.getElementById("mobile-drawer");
   const sectionsFlow = document.getElementById("sections-flow");
+  const heroBgEl = document.getElementById("hero-bg-img");
+  const heroPortfolioTextEl = document.getElementById("hero-portfolio-text");
   const heroPortraitEl = document.getElementById("hero-portrait-img");
   const heroKickerEl = document.getElementById("hero-kicker");
   const heroDisplayNameEl = document.getElementById("hero-display-name");
   const heroLeadEl = document.getElementById("hero-lead");
-  const heroWorksBtn = document.getElementById("hero-works-btn");
-  const heroCvBtn = document.getElementById("hero-cv-btn");
   const navCvBtn = document.getElementById("nav-cv-btn");
   const mobileCvLink = document.getElementById("mobile-cv-link");
   const contactCvCta = document.getElementById("contact-cv-cta");
@@ -92,14 +104,18 @@
 
   // Studio top bar refs
   const studioBar = document.getElementById("studio-bar");
+  const stUndoBtn = document.getElementById("st-undo");
+  const stRedoBtn = document.getElementById("st-redo");
   const studioSelectedLabel = document.getElementById("studio-selected-label");
   const studioElControls = document.getElementById("studio-el-controls");
   const stFontSelect = document.getElementById("st-font-select");
   const stSizeDec = document.getElementById("st-size-dec");
   const stSizeInput = document.getElementById("st-size-input");
   const stSizeInc = document.getElementById("st-size-inc");
+  const stColorInput = document.getElementById("st-color-input");
   const stXyReadout = document.getElementById("st-xy-readout");
   const stResetEl = document.getElementById("st-reset-el");
+  const stDeleteEl = document.getElementById("st-delete-el");
   const stToggleDrawer = document.getElementById("st-toggle-drawer");
   const stQuickSave = document.getElementById("st-quick-save");
   const stExitDesign = document.getElementById("st-exit-design");
@@ -126,6 +142,13 @@
   const dsGradEnd = document.getElementById("ds-grad-end");
   const dsGradAngle = document.getElementById("ds-grad-angle");
   const dsGradAngleVal = document.getElementById("ds-grad-angle-val");
+  const dsPortraitScale = document.getElementById("ds-portrait-scale");
+  const dsPortraitScaleVal = document.getElementById("ds-portrait-scale-val");
+  const dsPortraitX = document.getElementById("ds-portrait-x");
+  const dsPortraitXVal = document.getElementById("ds-portrait-x-val");
+  const dsPortraitY = document.getElementById("ds-portrait-y");
+  const dsPortraitYVal = document.getElementById("ds-portrait-y-val");
+  const dsTogglePortrait = document.getElementById("ds-toggle-portrait");
   const dsHeroH = document.getElementById("ds-hero-h");
   const dsHeroHVal = document.getElementById("ds-hero-h-val");
   const dsHeroPosY = document.getElementById("ds-hero-posy");
@@ -134,10 +157,14 @@
   const dsHeroZoomVal = document.getElementById("ds-hero-zoom-val");
   const dsColsWide = document.getElementById("ds-cols-wide");
   const dsColsReel = document.getElementById("ds-cols-reel");
+  const dsDeletedCard = document.getElementById("ds-deleted-card");
+  const dsDeletedList = document.getElementById("ds-deleted-list");
+  const dsRestoreAllDeleted = document.getElementById("ds-restore-all-deleted");
   const dsSectionOrder = document.getElementById("ds-section-order");
   const dsResetPositions = document.getElementById("ds-reset-positions");
 
   // Profile/Video/Sync controls refs
+  const edPortfolioText = document.getElementById("ed-portfolio-text");
   const edDisplayName = document.getElementById("ed-display-name");
   const edHeroKicker = document.getElementById("ed-hero-kicker");
   const edHeroLead = document.getElementById("ed-hero-lead");
@@ -171,12 +198,35 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function normalizeDesignState() {
+    state.design = Object.assign(cloneData(DEFAULT_DESIGN), state.design || {});
+    if (!state.design.elements || typeof state.design.elements !== "object") {
+      state.design.elements = {};
+    }
+    if (!Array.isArray(state.design.hiddenSections)) {
+      state.design.hiddenSections = [];
+    }
+    if (!Array.isArray(state.design.customFonts)) {
+      state.design.customFonts = [];
+    }
+    if (!Array.isArray(state.design.sectionOrder) || !state.design.sectionOrder.length) {
+      state.design.sectionOrder = DEFAULT_DESIGN.sectionOrder.slice();
+    }
+  }
+
   function escapeHtml(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function cssEscape(str) {
+    if (window.CSS && typeof window.CSS.escape === "function") {
+      return window.CSS.escape(str);
+    }
+    return String(str).replace(/["\\]/g, "\\$&");
   }
 
   function extractDriveId(input) {
@@ -205,6 +255,126 @@
     return safe;
   }
 
+  function rgbToHex(rgb) {
+    if (!rgb) return "#ffffff";
+    if (rgb.startsWith("#")) return rgb;
+    const m = rgb.match(/\d+/g);
+    if (!m || m.length < 3) return "#ffffff";
+    return (
+      "#" +
+      m
+        .slice(0, 3)
+        .map((n) => Number(n).toString(16).padStart(2, "0"))
+        .join("")
+    );
+  }
+
+  // ---------- Undo / Redo History ----------
+  function captureSnapshot() {
+    return JSON.stringify(state);
+  }
+
+  function updateHistoryButtons() {
+    if (stUndoBtn) stUndoBtn.disabled = undoStack.length === 0;
+    if (stRedoBtn) stRedoBtn.disabled = redoStack.length === 0;
+  }
+
+  function pushHistory(snapshotStr) {
+    const snap = snapshotStr || captureSnapshot();
+    if (undoStack.length > 0 && undoStack[undoStack.length - 1] === snap) {
+      return;
+    }
+    undoStack.push(snap);
+    if (undoStack.length > MAX_HISTORY) {
+      undoStack.shift();
+    }
+    redoStack = [];
+    updateHistoryButtons();
+  }
+
+  function performUndo() {
+    if (!undoStack.length) {
+      showToast("Không còn bước nào để quay lại.");
+      return;
+    }
+    const prevSnap = undoStack.pop();
+    redoStack.push(captureSnapshot());
+    state = JSON.parse(prevSnap);
+    normalizeDesignState();
+    saveDraft();
+    renderAll();
+    if (selectedElId) {
+      const el = document.querySelector(`[data-design-el="${cssEscape(selectedElId)}"]`);
+      if (el && !el.classList.contains("design-hidden")) {
+        selectDesignElement(selectedElId);
+      } else {
+        selectDesignElement(null);
+      }
+    }
+    updateHistoryButtons();
+    showToast("↶ Đã quay lại bước trước!");
+  }
+
+  function performRedo() {
+    if (!redoStack.length) {
+      showToast("Không còn bước nào để làm lại.");
+      return;
+    }
+    const nextSnap = redoStack.pop();
+    undoStack.push(captureSnapshot());
+    state = JSON.parse(nextSnap);
+    normalizeDesignState();
+    saveDraft();
+    renderAll();
+    if (selectedElId) {
+      const el = document.querySelector(`[data-design-el="${cssEscape(selectedElId)}"]`);
+      if (el && !el.classList.contains("design-hidden")) {
+        selectDesignElement(selectedElId);
+      } else {
+        selectDesignElement(null);
+      }
+    }
+    updateHistoryButtons();
+    showToast("↷ Đã làm lại bước vừa hoàn tác!");
+  }
+
+  // ---------- Custom Local Fonts Helper ----------
+  function ensureCustomFontOptions() {
+    const fonts = state.design.customFonts || [];
+    const selects = [stFontSelect, dsFontDisplay, dsFontBody];
+    selects.forEach((sel) => {
+      if (!sel) return;
+      const customOpt = sel.querySelector('option[value="__custom__"]');
+      fonts.forEach((fontName) => {
+        if (!sel.querySelector(`option[value="${cssEscape(fontName)}"]`)) {
+          const opt = document.createElement("option");
+          opt.value = fontName;
+          opt.textContent = `${fontName} (Font máy)`;
+          if (customOpt) sel.insertBefore(opt, customOpt);
+          else sel.appendChild(opt);
+        }
+      });
+    });
+  }
+
+  function askForCustomFont(sel, fallbackVal) {
+    const raw = window.prompt(
+      "Nhập tên font có sẵn trên máy của bạn (VD: Phudu, Inter, SF Pro Display, SVN-Gilroy...):"
+    );
+    const cleaned = String(raw || "").trim().replace(/["';]/g, "");
+    if (!cleaned) {
+      sel.value = fallbackVal || "";
+      return null;
+    }
+    if (!state.design.customFonts.includes(cleaned)) {
+      state.design.customFonts.push(cleaned);
+    }
+    ensureCustomFontOptions();
+    sel.value = cleaned;
+    return cleaned;
+  }
+
+  // ---------- Storage ----------
   function loadSavedDraft() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -212,9 +382,10 @@
         const parsed = JSON.parse(saved);
         if (parsed && parsed.profile && Array.isArray(parsed.videos)) {
           state = parsed;
-          state.design = Object.assign(cloneData(DEFAULT_DESIGN), state.design || {});
-          if (!state.design.elements) state.design.elements = {};
-          cmsSyncStatus.textContent = "Đang dùng bản thiết kế đã chỉnh trên trình duyệt";
+          normalizeDesignState();
+          if (cmsSyncStatus) {
+            cmsSyncStatus.textContent = "Đang dùng bản thiết kế đã chỉnh trên trình duyệt";
+          }
         }
       }
     } catch {}
@@ -226,13 +397,23 @@
     } catch {}
   }
 
-  // Apply all global & per-element visual design settings cleanly via CSS vars & transforms
+  // ---------- Apply Visual Design ----------
+  function isEditableTextElement(el) {
+    if (!el) return false;
+    if (el.getAttribute("data-inline-field")) return true;
+    const tag = el.tagName;
+    if (["H1", "H2", "H3", "H4", "P", "A", "SPAN"].includes(tag)) {
+      return el.children.length === 0;
+    }
+    return false;
+  }
+
   function applyDesign() {
     const d = state.design || DEFAULT_DESIGN;
     const root = document.documentElement.style;
 
-    root.setProperty("--font-display", `"${d.fontDisplay}", "Barlow Condensed", sans-serif`);
-    root.setProperty("--font-body", `"${d.fontBody}", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`);
+    root.setProperty("--font-display", `"${d.fontDisplay}", "Phudu", "Montserrat", sans-serif`);
+    root.setProperty("--font-body", `"${d.fontBody}", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`);
     root.setProperty("--bg", d.bgColor || "#050507");
     root.setProperty("--canva-blue", d.accentColor || "#168bff");
     root.setProperty("--grad-start", d.gradStart || "#74ecff");
@@ -242,36 +423,61 @@
     root.setProperty("--body-size", `${Number(d.bodySize || 18)}px`);
     root.setProperty("--section-pad", `${Number(d.sectionPadding || 92)}px`);
     root.setProperty("--hero-height", `${Number(d.heroHeightVh || 76)}vh`);
-    root.setProperty("--hero-pos-y", `${Number(d.heroPosY ?? 20)}%`);
+    root.setProperty("--hero-pos-y", `${Number(d.heroPosY ?? 50)}%`);
     root.setProperty("--hero-zoom", String((Number(d.heroZoom || 100)) / 100));
+    root.setProperty("--portrait-scale", String((Number(d.portraitScale || 100)) / 100));
+    root.setProperty("--portrait-x", `${Number(d.portraitX || 0)}px`);
+    root.setProperty("--portrait-y", `${Number(d.portraitY || 0)}px`);
     root.setProperty("--cols-wide", String(Number(d.colsWide || 2)));
     root.setProperty("--cols-reel", String(Number(d.colsReel || 4)));
 
-    // Apply section order
+    if (heroPortraitEl) {
+      heroPortraitEl.classList.toggle("design-hidden", Boolean(d.portraitHidden));
+    }
+    if (dsTogglePortrait) {
+      dsTogglePortrait.textContent = d.portraitHidden ? "HIỆN LẠI ẢNH CHÂN DUNG" : "ẨN ẢNH CHÂN DUNG";
+    }
+
+    // Apply section order & hidden sections
+    const hiddenSet = new Set(d.hiddenSections || []);
     if (sectionsFlow && Array.isArray(d.sectionOrder)) {
       d.sectionOrder.forEach((secId) => {
         const secEl = document.getElementById(secId);
         if (secEl && secEl.parentElement === sectionsFlow) {
           sectionsFlow.appendChild(secEl);
+          secEl.classList.toggle("design-hidden", hiddenSet.has(secId));
         }
       });
     }
 
-    // Apply per-element overrides (X/Y offset, custom fontFamily, custom fontSize, custom textAlign, customText)
+    // Apply per-element overrides (hidden, X/Y offset, fontFamily, fontSize, align, color, customText)
     document.querySelectorAll("[data-design-el]").forEach((el) => {
       const id = el.getAttribute("data-design-el");
       const cfg = (d.elements && d.elements[id]) || {};
+      el.classList.toggle("design-hidden", Boolean(cfg.hidden));
+
       const x = Number(cfg.x || 0);
       const y = Number(cfg.y || 0);
       el.style.transform = x !== 0 || y !== 0 ? `translate(${x}px, ${y}px)` : "";
       el.style.fontFamily = cfg.fontFamily ? `"${cfg.fontFamily}", sans-serif` : "";
       el.style.fontSize = cfg.fontSize ? `${cfg.fontSize}px` : "";
       el.style.textAlign = cfg.align || "";
-      if (["H1", "H2", "H3", "P"].includes(el.tagName)) {
-        if (el.dataset.origHtml === undefined) el.dataset.origHtml = el.innerHTML;
+
+      if (cfg.color) {
+        el.style.color = cfg.color;
+        el.classList.add("design-custom-color");
+      } else {
+        el.style.color = "";
+        el.classList.remove("design-custom-color");
+      }
+
+      if (isEditableTextElement(el) && !el.getAttribute("data-inline-field")) {
+        if (el.dataset.origHtml === undefined) {
+          el.dataset.origHtml = el.innerHTML;
+        }
         if (cfg.customText) {
           el.textContent = cfg.customText;
-        } else if (!el.getAttribute("data-inline-field") && el.dataset.origHtml !== undefined) {
+        } else if (el.dataset.origHtml !== undefined) {
           el.innerHTML = el.dataset.origHtml;
         }
       }
@@ -279,9 +485,10 @@
   }
 
   function syncDesignControls() {
+    ensureCustomFontOptions();
     const d = state.design || DEFAULT_DESIGN;
-    dsFontDisplay.value = d.fontDisplay;
-    dsFontBody.value = d.fontBody;
+    if (dsFontDisplay) dsFontDisplay.value = d.fontDisplay;
+    if (dsFontBody) dsFontBody.value = d.fontBody;
     dsDisplayScale.value = String(d.displayScale);
     dsDisplayScaleVal.textContent = `${d.displayScale}%`;
     dsBodySize.value = String(d.bodySize);
@@ -294,6 +501,23 @@
     dsGradEnd.value = d.gradEnd;
     dsGradAngle.value = String(d.gradAngle);
     dsGradAngleVal.textContent = `${d.gradAngle}°`;
+
+    if (dsPortraitScale) {
+      dsPortraitScale.value = String(d.portraitScale ?? 100);
+      dsPortraitScaleVal.textContent = `${d.portraitScale ?? 100}%`;
+    }
+    if (dsPortraitX) {
+      dsPortraitX.value = String(d.portraitX ?? 0);
+      dsPortraitXVal.textContent = `${d.portraitX ?? 0}px`;
+    }
+    if (dsPortraitY) {
+      dsPortraitY.value = String(d.portraitY ?? 0);
+      dsPortraitYVal.textContent = `${d.portraitY ?? 0}px`;
+    }
+    if (dsTogglePortrait) {
+      dsTogglePortrait.textContent = d.portraitHidden ? "HIỆN LẠI ẢNH CHÂN DUNG" : "ẨN ẢNH CHÂN DUNG";
+    }
+
     dsHeroH.value = String(d.heroHeightVh);
     dsHeroHVal.textContent = `${d.heroHeightVh}vh`;
     dsHeroPosY.value = String(d.heroPosY);
@@ -302,22 +526,86 @@
     dsHeroZoomVal.textContent = `${d.heroZoom}%`;
     dsColsWide.value = String(d.colsWide);
     dsColsReel.value = String(d.colsReel);
+    renderDeletedList();
     renderSectionOrderList();
+    updateHistoryButtons();
+  }
+
+  function renderDeletedList() {
+    if (!dsDeletedCard || !dsDeletedList) return;
+    dsDeletedList.innerHTML = "";
+    const entries = [];
+    const elems = state.design.elements || {};
+    Object.keys(elems).forEach((id) => {
+      if (elems[id] && elems[id].hidden) {
+        const el = document.querySelector(`[data-design-el="${cssEscape(id)}"]`);
+        const label = elems[id].label || (el && el.getAttribute("data-design-label")) || id;
+        entries.push({ type: "element", id, label });
+      }
+    });
+    if (state.design.portraitHidden) {
+      entries.push({ type: "portrait", id: "__portrait__", label: "Ảnh chân dung trang bìa" });
+    }
+    (state.design.hiddenSections || []).forEach((secId) => {
+      entries.push({ type: "section", id: secId, label: SECTION_LABELS[secId] || secId });
+    });
+
+    if (!entries.length) {
+      dsDeletedCard.setAttribute("hidden", "");
+      return;
+    }
+
+    dsDeletedCard.removeAttribute("hidden");
+    entries.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "ed-video-row";
+      row.innerHTML = `
+        <div class="ed-video-row-info">
+          <div class="ed-video-row-title">${escapeHtml(item.label)}</div>
+        </div>
+        <div class="ed-video-row-actions">
+          <button type="button" class="ed-mini-btn" data-restore-type="${item.type}" data-restore-id="${escapeHtml(item.id)}">Khôi phục</button>
+        </div>
+      `;
+      dsDeletedList.appendChild(row);
+    });
+
+    dsDeletedList.querySelectorAll("[data-restore-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pushHistory();
+        const type = btn.getAttribute("data-restore-type");
+        const id = btn.getAttribute("data-restore-id");
+        if (type === "portrait") {
+          state.design.portraitHidden = false;
+        } else if (type === "section") {
+          state.design.hiddenSections = (state.design.hiddenSections || []).filter((x) => x !== id);
+        } else if (state.design.elements[id]) {
+          delete state.design.elements[id].hidden;
+        }
+        saveDraft();
+        applyDesign();
+        syncDesignControls();
+        showToast("Đã khôi phục mục vừa chọn!");
+      });
+    });
   }
 
   function renderSectionOrderList() {
     dsSectionOrder.innerHTML = "";
     const order = state.design.sectionOrder || DEFAULT_DESIGN.sectionOrder;
+    const hiddenSet = new Set(state.design.hiddenSections || []);
     order.forEach((secId, idx) => {
+      const isHidden = hiddenSet.has(secId);
       const row = document.createElement("div");
       row.className = "ed-video-row";
       row.innerHTML = `
         <div class="ed-video-row-info">
-          <div class="ed-video-row-title">${escapeHtml(SECTION_LABELS[secId] || secId)}</div>
+          <div class="ed-video-row-title" style="${isHidden ? "opacity:0.45;text-decoration:line-through;" : ""}">${escapeHtml(SECTION_LABELS[secId] || secId)}</div>
         </div>
         <div class="ed-video-row-actions">
           <button type="button" class="ed-mini-btn" data-sec-up="${idx}" title="Lên">↑</button>
           <button type="button" class="ed-mini-btn" data-sec-down="${idx}" title="Xuống">↓</button>
+          <button type="button" class="ed-mini-btn ${isHidden ? "" : "danger"}" data-sec-toggle="${secId}" title="${isHidden ? "Hiện lại mục này" : "Ẩn/Xoá mục này"}">${isHidden ? "Hiện" : "Xoá"}</button>
         </div>
       `;
       dsSectionOrder.appendChild(row);
@@ -327,6 +615,7 @@
       b.addEventListener("click", () => {
         const i = Number(b.getAttribute("data-sec-up"));
         if (i <= 0) return;
+        pushHistory();
         const arr = state.design.sectionOrder;
         [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
         saveDraft();
@@ -340,157 +629,236 @@
         const i = Number(b.getAttribute("data-sec-down"));
         const arr = state.design.sectionOrder;
         if (i >= arr.length - 1) return;
+        pushHistory();
         [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
         saveDraft();
         applyDesign();
         renderSectionOrderList();
       });
     });
+
+    dsSectionOrder.querySelectorAll("[data-sec-toggle]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const secId = b.getAttribute("data-sec-toggle");
+        pushHistory();
+        const set = new Set(state.design.hiddenSections || []);
+        if (set.has(secId)) set.delete(secId);
+        else set.add(secId);
+        state.design.hiddenSections = Array.from(set);
+        saveDraft();
+        applyDesign();
+        syncDesignControls();
+        showToast(set.has(secId) ? "Đã ẩn mục khỏi trang — bấm ↶ Quay lại để hoàn tác." : "Đã hiện lại mục trên trang.");
+      });
+    });
   }
 
-  // Canva-style selection & direct pointer dragging
+  // ---------- Canva-Style Selection, Dragging, Deleting & Inline Editing (Delegated!) ----------
   function selectDesignElement(id) {
     document.querySelectorAll("[data-design-el].design-selected").forEach((el) => {
       el.classList.remove("design-selected");
     });
     selectedElId = id;
     if (!id) {
-      studioSelectedLabel.textContent = "Click bất kỳ chữ/khối nào để chọn · Kéo để di chuyển";
+      studioSelectedLabel.textContent = "Click bất kỳ chữ/khối nào để chọn · Kéo hoặc bấm 🗑 Xoá";
       studioElControls.setAttribute("hidden", "");
       return;
     }
 
-    const el = document.querySelector(`[data-design-el="${id}"]`);
-    if (!el) return;
+    const el = document.querySelector(`[data-design-el="${cssEscape(id)}"]`);
+    if (!el) {
+      selectedElId = null;
+      studioElControls.setAttribute("hidden", "");
+      return;
+    }
     el.classList.add("design-selected");
 
     const label = el.getAttribute("data-design-label") || id;
-    studioSelectedLabel.textContent = `Đang chọn: ${label}`;
+    studioSelectedLabel.textContent = label;
     studioElControls.removeAttribute("hidden");
 
+    ensureCustomFontOptions();
     const cfg = state.design.elements[id] || {};
-    const computedPx = Math.round(parseFloat(window.getComputedStyle(el).fontSize) || 18);
+    const computed = window.getComputedStyle(el);
+    const computedPx = Math.round(parseFloat(computed.fontSize) || 18);
     stFontSelect.value = cfg.fontFamily || "";
     stSizeInput.value = String(cfg.fontSize || computedPx);
-    stXyReadout.textContent = `X: ${Math.round(cfg.x || 0)} · Y: ${Math.round(cfg.y || 0)}`;
+    if (stColorInput) {
+      stColorInput.value = cfg.color || rgbToHex(computed.color);
+    }
+    stXyReadout.textContent = `X:${Math.round(cfg.x || 0)} Y:${Math.round(cfg.y || 0)}`;
 
     document.querySelectorAll("[data-st-align]").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-st-align") === (cfg.align || ""));
     });
   }
 
-  function updateSelectedElement(patch) {
+  function updateSelectedElement(patch, recordUndo = true) {
     if (!selectedElId) return;
+    if (recordUndo) pushHistory();
     if (!state.design.elements[selectedElId]) state.design.elements[selectedElId] = {};
     Object.assign(state.design.elements[selectedElId], patch);
     saveDraft();
     applyDesign();
     const cfg = state.design.elements[selectedElId];
-    stXyReadout.textContent = `X: ${Math.round(cfg.x || 0)} · Y: ${Math.round(cfg.y || 0)}`;
+    stXyReadout.textContent = `X:${Math.round(cfg.x || 0)} Y:${Math.round(cfg.y || 0)}`;
+  }
+
+  function deleteSelectedElement() {
+    if (!selectedElId) return;
+    const id = selectedElId;
+    const el = document.querySelector(`[data-design-el="${cssEscape(id)}"]`);
+    const label = (el && el.getAttribute("data-design-label")) || id;
+    pushHistory();
+
+    // If deleting a video card directly on canvas, remove it from videos array
+    if (el && el.hasAttribute("data-video-id")) {
+      const vidId = el.getAttribute("data-video-id");
+      state.videos = state.videos.filter((v) => v.id !== vidId);
+      selectDesignElement(null);
+      saveDraft();
+      renderAll();
+      showToast(`Đã xoá "${label}" — bấm ↶ Quay lại (Ctrl+Z) nếu muốn hoàn tác!`);
+      return;
+    }
+
+    if (!state.design.elements[id]) state.design.elements[id] = {};
+    state.design.elements[id].hidden = true;
+    state.design.elements[id].label = label;
+    selectDesignElement(null);
+    saveDraft();
+    applyDesign();
+    renderDeletedList();
+    showToast(`Đã xoá "${label}" — bấm ↶ Quay lại (Ctrl+Z) để khôi phục!`);
   }
 
   function initCanvaCanvasInteractions() {
-    document.querySelectorAll("[data-design-el]").forEach((el) => {
-      const id = el.getAttribute("data-design-el");
-      let dragging = false;
-      let moved = false;
-      let startX = 0;
-      let startY = 0;
-      let origX = 0;
-      let origY = 0;
+    let dragEl = null;
+    let dragId = null;
+    let dragMoved = false;
+    let dragSnap = null;
+    let startX = 0;
+    let startY = 0;
+    let origX = 0;
+    let origY = 0;
+    let inlineBeforeSnap = null;
+    let inlineBeforeText = "";
 
-      el.addEventListener("pointerdown", (e) => {
-        if (!isDesignMode) return;
-        if (el.getAttribute("contenteditable") === "true") return;
-        if (e.button !== 0) return;
-
-        e.stopPropagation();
-        selectDesignElement(id);
-        dragging = true;
-        moved = false;
-        startX = e.clientX;
-        startY = e.clientY;
-        const cfg = state.design.elements[id] || {};
-        origX = Number(cfg.x || 0);
-        origY = Number(cfg.y || 0);
-        el.classList.add("design-dragging");
-        try { el.setPointerCapture(e.pointerId); } catch {}
-      });
-
-      el.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
-        if (!moved) return;
-        const nx = Math.round(origX + dx);
-        const ny = Math.round(origY + dy);
-        if (!state.design.elements[id]) state.design.elements[id] = {};
-        state.design.elements[id].x = nx;
-        state.design.elements[id].y = ny;
-        el.style.transform = `translate(${nx}px, ${ny}px)`;
-        stXyReadout.textContent = `X: ${nx} · Y: ${ny}`;
-      });
-
-      function endDrag(e) {
-        if (!dragging) return;
-        dragging = false;
-        el.classList.remove("design-dragging");
-        try { el.releasePointerCapture(e.pointerId); } catch {}
-        if (moved) {
-          saveDraft();
-        }
-      }
-
-      el.addEventListener("pointerup", endDrag);
-      el.addEventListener("pointercancel", endDrag);
-
-      // Prevent links inside draggable blocks from navigating while in Design Mode
-      el.addEventListener("click", (e) => {
-        if (isDesignMode) {
-          e.preventDefault();
-          e.stopPropagation();
-          selectDesignElement(id);
-        }
-      });
-
-      // Double-click inline text editing on any heading or paragraph (like Canva!)
-      const inlineField = el.getAttribute("data-inline-field");
-      const isTextEl = inlineField || ["H1", "H2", "H3", "P"].includes(el.tagName);
-      if (isTextEl) {
-        el.addEventListener("dblclick", (e) => {
-          if (!isDesignMode) return;
-          e.stopPropagation();
-          el.setAttribute("contenteditable", "true");
-          el.focus();
-          showToast("Đang sửa chữ trực tiếp — nhấn ra ngoài để lưu.");
-        });
-
-        el.addEventListener("blur", () => {
-          if (el.getAttribute("contenteditable") !== "true") return;
-          el.removeAttribute("contenteditable");
-          const val = el.textContent.trim();
-          if (val) {
-            if (inlineField) {
-              state.profile[inlineField] = val;
-              syncEditorFields();
-            } else {
-              if (!state.design.elements[id]) state.design.elements[id] = {};
-              state.design.elements[id].customText = val;
-            }
-            saveDraft();
-          }
-        });
-      }
-    });
-
-    // Click empty page space to deselect
-    document.addEventListener("click", (e) => {
+    document.addEventListener("pointerdown", (e) => {
       if (!isDesignMode) return;
-      if (e.target.closest("[data-design-el]") || e.target.closest("#studio-bar") || e.target.closest("#editor-modal")) {
+      if (e.button !== 0) return;
+      if (e.target.closest("#studio-bar") || e.target.closest("#editor-modal") || e.target.closest("#video-lightbox")) {
         return;
       }
-      selectDesignElement(null);
+      const el = e.target.closest("[data-design-el]");
+      if (!el) return;
+      if (el.getAttribute("contenteditable") === "true") return;
+
+      e.stopPropagation();
+      const id = el.getAttribute("data-design-el");
+      selectDesignElement(id);
+      dragEl = el;
+      dragId = id;
+      dragMoved = false;
+      dragSnap = captureSnapshot();
+      startX = e.clientX;
+      startY = e.clientY;
+      const cfg = state.design.elements[id] || {};
+      origX = Number(cfg.x || 0);
+      origY = Number(cfg.y || 0);
+      el.classList.add("design-dragging");
+      try { el.setPointerCapture(e.pointerId); } catch {}
+    });
+
+    document.addEventListener("pointermove", (e) => {
+      if (!dragEl || !dragId) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
+      if (!dragMoved) return;
+      const nx = Math.round(origX + dx);
+      const ny = Math.round(origY + dy);
+      if (!state.design.elements[dragId]) state.design.elements[dragId] = {};
+      state.design.elements[dragId].x = nx;
+      state.design.elements[dragId].y = ny;
+      dragEl.style.transform = `translate(${nx}px, ${ny}px)`;
+      stXyReadout.textContent = `X:${nx} Y:${ny}`;
+    });
+
+    function finishDrag(e) {
+      if (!dragEl) return;
+      dragEl.classList.remove("design-dragging");
+      try { dragEl.releasePointerCapture(e.pointerId); } catch {}
+      if (dragMoved && dragSnap) {
+        pushHistory(dragSnap);
+        saveDraft();
+      }
+      dragEl = null;
+      dragId = null;
+      dragSnap = null;
+      dragMoved = false;
+    }
+
+    document.addEventListener("pointerup", finishDrag);
+    document.addEventListener("pointercancel", finishDrag);
+
+    // Prevent links/buttons inside [data-design-el] from firing navigation/lightbox during Design Mode
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (!isDesignMode) return;
+        if (e.target.closest("#studio-bar") || e.target.closest("#editor-modal")) return;
+        const el = e.target.closest("[data-design-el]");
+        if (el) {
+          if (el.getAttribute("contenteditable") !== "true") {
+            e.preventDefault();
+            e.stopPropagation();
+            selectDesignElement(el.getAttribute("data-design-el"));
+          }
+          return;
+        }
+        selectDesignElement(null);
+      },
+      true
+    );
+
+    // Double-click inline text editing on ANY text/link/heading/PORTFOLIO/header item
+    document.addEventListener("dblclick", (e) => {
+      if (!isDesignMode) return;
+      if (e.target.closest("#studio-bar") || e.target.closest("#editor-modal")) return;
+      const el = e.target.closest("[data-design-el]");
+      if (!el || !isEditableTextElement(el)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      inlineBeforeSnap = captureSnapshot();
+      inlineBeforeText = el.textContent;
+      el.setAttribute("contenteditable", "true");
+      el.focus();
+      showToast("Đang gõ sửa chữ trực tiếp — nhấn ra ngoài để lưu.");
+    });
+
+    document.addEventListener("focusout", (e) => {
+      const el = e.target;
+      if (!el || !el.getAttribute || el.getAttribute("contenteditable") !== "true") return;
+      el.removeAttribute("contenteditable");
+      const id = el.getAttribute("data-design-el");
+      const inlineField = el.getAttribute("data-inline-field");
+      const val = el.textContent.trim();
+      if (val && val !== inlineBeforeText.trim()) {
+        if (inlineBeforeSnap) pushHistory(inlineBeforeSnap);
+        if (inlineField) {
+          state.profile[inlineField] = val;
+          syncEditorFields();
+        } else if (id) {
+          if (!state.design.elements[id]) state.design.elements[id] = {};
+          state.design.elements[id].customText = val;
+        }
+        saveDraft();
+      } else if (!val) {
+        // Restore text if emptied accidentally (use Delete button to delete)
+        el.textContent = inlineBeforeText;
+      }
+      inlineBeforeSnap = null;
     });
   }
 
@@ -523,7 +891,7 @@
     });
   }
 
-  // Google Sheets sync
+  // ---------- Google Sheets Sync ----------
   async function fetchSheetTab(sheetId, tabName) {
     const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
     const res = await fetch(url, { mode: "cors", credentials: "omit" });
@@ -575,10 +943,10 @@
       if (map.tools) {
         state.profile.tools = map.tools.split(",").map((t) => t.trim().toUpperCase()).filter(Boolean);
       }
-      if (map.skillsVideo) {
+      if (map.skillsVideo && state.profile.skills[0]) {
         state.profile.skills[0].items = map.skillsVideo.split("|").map((s) => s.trim()).filter(Boolean);
       }
-      if (map.skillsSupport) {
+      if (map.skillsSupport && state.profile.skills[1]) {
         state.profile.skills[1].items = map.skillsSupport.split("|").map((s) => s.trim()).filter(Boolean);
       }
 
@@ -620,7 +988,7 @@
         });
       if (parsedVideos.length) state.videos = parsedVideos;
 
-      cmsSyncStatus.textContent = "Đã đồng bộ trực tiếp từ Google Sheets ✓";
+      if (cmsSyncStatus) cmsSyncStatus.textContent = "Đã đồng bộ trực tiếp từ Google Sheets ✓";
       renderAll();
       if (explicit) showToast("Đã tải dữ liệu mới nhất từ Google Sheets!");
     } catch {
@@ -630,74 +998,98 @@
     }
   }
 
+  // ---------- Renderers ----------
   function renderProfile() {
     const p = state.profile;
-    if (p.heroImage) {
-      heroPortraitEl.src = p.heroImage.startsWith("data:") ? p.heroImage : `${p.heroImage}?v=7`;
+    if (heroBgEl && p.heroBg) {
+      heroBgEl.src = p.heroBg.startsWith("data:") ? p.heroBg : `${p.heroBg}?v=${ASSET_VER}`;
     }
-    heroKickerEl.textContent = p.heroKicker || "";
-    heroDisplayNameEl.textContent = p.displayName || p.name || "";
-    heroLeadEl.textContent = p.heroLead || "";
-    heroWorksBtn.textContent = `${state.videos.length} DỰ ÁN`;
-    heroCvBtn.href = p.cvUrl;
-    navCvBtn.href = p.cvUrl;
-    mobileCvLink.href = p.cvUrl;
-    contactCvCta.href = p.cvUrl;
+    if (heroPortraitEl && p.heroPortrait) {
+      heroPortraitEl.src = p.heroPortrait.startsWith("data:") ? p.heroPortrait : `${p.heroPortrait}?v=${ASSET_VER}`;
+    }
+    if (heroPortfolioTextEl) {
+      heroPortfolioTextEl.textContent = p.heroPortfolioText || "PORTFOLIO";
+    }
+    if (heroKickerEl) heroKickerEl.textContent = p.heroKicker || "";
+    if (heroDisplayNameEl) heroDisplayNameEl.textContent = p.displayName || p.name || "";
+    if (heroLeadEl) heroLeadEl.textContent = p.heroLead || "";
 
-    bioGreetingEl.textContent = p.bioGreeting;
-    bioParagraphsEl.innerHTML = p.bioParagraphs
-      .map((para) => `<p>${formatBioHtml(para)}</p>`)
-      .join("");
+    if (navCvBtn) navCvBtn.href = p.cvUrl;
+    if (mobileCvLink) mobileCvLink.href = p.cvUrl;
+    if (contactCvCta) contactCvCta.href = p.cvUrl;
 
-    eduSchoolEl.textContent = p.education.school;
-    eduMajorEl.textContent = p.education.major;
-    eduPeriodEl.textContent = p.education.period;
+    if (bioGreetingEl) bioGreetingEl.textContent = p.bioGreeting;
+    if (bioParagraphsEl) {
+      bioParagraphsEl.innerHTML = p.bioParagraphs
+        .map((para) => `<p>${formatBioHtml(para)}</p>`)
+        .join("");
+    }
 
-    toolListEl.innerHTML = "";
-    p.tools.forEach((tool) => {
-      const span = document.createElement("span");
-      span.className = "tool-chip";
-      span.textContent = tool;
-      toolListEl.appendChild(span);
-    });
+    if (eduSchoolEl) eduSchoolEl.textContent = p.education.school;
+    if (eduMajorEl) eduMajorEl.textContent = p.education.major;
+    if (eduPeriodEl) eduPeriodEl.textContent = p.education.period;
 
-    skillsGridEl.innerHTML = "";
-    p.skills.forEach((group) => {
-      const panel = document.createElement("article");
-      panel.className = "skill-panel";
-      panel.innerHTML = `
-        <h3 class="skill-panel-title">${escapeHtml(group.title)}</h3>
-        <ul class="skill-list">
-          ${group.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
-        </ul>
-      `;
-      skillsGridEl.appendChild(panel);
-    });
+    if (toolListEl) {
+      toolListEl.innerHTML = "";
+      p.tools.forEach((tool) => {
+        const span = document.createElement("span");
+        span.className = "tool-chip";
+        span.textContent = tool;
+        toolListEl.appendChild(span);
+      });
+    }
 
-    expGridEl.innerHTML = "";
-    p.experience.forEach((exp) => {
-      const card = document.createElement("article");
-      card.className = "exp-card";
-      card.innerHTML = `
-        <div class="exp-thumb-wrap">
-          <img src="${escapeHtml(exp.image)}" alt="${escapeHtml(exp.company)}" class="exp-thumb" />
-        </div>
-        <div class="exp-body">
-          <h3 class="exp-company">${escapeHtml(exp.company)}</h3>
-          <p class="exp-role">${escapeHtml(exp.role)}</p>
-          <span class="exp-period">${escapeHtml(exp.period)} · ${escapeHtml(exp.type)}</span>
-          <p class="exp-summary">${escapeHtml(exp.summary)}</p>
-        </div>
-      `;
-      expGridEl.appendChild(card);
-    });
+    if (skillsGridEl) {
+      skillsGridEl.innerHTML = "";
+      p.skills.forEach((group, idx) => {
+        const panel = document.createElement("article");
+        panel.className = "skill-panel";
+        panel.setAttribute("data-design-el", `skill-panel-${idx}`);
+        panel.setAttribute("data-design-label", `Khối Kỹ năng: ${group.title}`);
+        panel.innerHTML = `
+          <h3 class="skill-panel-title">${escapeHtml(group.title)}</h3>
+          <ul class="skill-list">
+            ${group.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+          </ul>
+        `;
+        skillsGridEl.appendChild(panel);
+      });
+    }
 
-    contactLocationEl.textContent = p.location;
-    contactEmailLink.textContent = p.email.toUpperCase();
-    contactEmailLink.href = `mailto:${p.email}`;
-    contactEmailCta.href = `mailto:${p.email}?subject=${encodeURIComponent("Liên hệ hợp tác Video Editor")}`;
-    contactPhoneLink.textContent = p.phone;
-    contactPhoneLink.href = `tel:${p.phoneRaw || p.phone.replace(/\s+/g, "")}`;
+    if (expGridEl) {
+      expGridEl.innerHTML = "";
+      p.experience.forEach((exp, idx) => {
+        const card = document.createElement("article");
+        card.className = "exp-card";
+        card.setAttribute("data-design-el", `exp-card-${idx}`);
+        card.setAttribute("data-design-label", `Kinh nghiệm: ${exp.company}`);
+        card.innerHTML = `
+          <div class="exp-thumb-wrap">
+            <img src="${escapeHtml(exp.image)}" alt="${escapeHtml(exp.company)}" class="exp-thumb" />
+          </div>
+          <div class="exp-body">
+            <h3 class="exp-company">${escapeHtml(exp.company)}</h3>
+            <p class="exp-role">${escapeHtml(exp.role)}</p>
+            <span class="exp-period">${escapeHtml(exp.period)} · ${escapeHtml(exp.type)}</span>
+            <p class="exp-summary">${escapeHtml(exp.summary)}</p>
+          </div>
+        `;
+        expGridEl.appendChild(card);
+      });
+    }
+
+    if (contactLocationEl) contactLocationEl.textContent = p.location;
+    if (contactEmailLink) {
+      contactEmailLink.textContent = p.email.toUpperCase();
+      contactEmailLink.href = `mailto:${p.email}`;
+    }
+    if (contactEmailCta) {
+      contactEmailCta.href = `mailto:${p.email}?subject=${encodeURIComponent("Liên hệ hợp tác Video Editor")}`;
+    }
+    if (contactPhoneLink) {
+      contactPhoneLink.textContent = p.phone;
+      contactPhoneLink.href = `tel:${p.phoneRaw || p.phone.replace(/\s+/g, "")}`;
+    }
   }
 
   function renderFilterTabs() {
@@ -718,6 +1110,7 @@
         activeCategory = cat.id;
         renderFilterTabs();
         renderWorks();
+        applyDesign();
       });
       filterBarEl.appendChild(btn);
     });
@@ -731,6 +1124,9 @@
     card.type = "button";
     card.className = "video-card";
     card.id = `video-${video.id}`;
+    card.setAttribute("data-design-el", `video-card-${video.id}`);
+    card.setAttribute("data-design-label", `Video: ${video.title}`);
+    card.setAttribute("data-video-id", video.id);
     card.setAttribute("aria-label", `Phát video ${video.title} — ${video.client}`);
 
     card.innerHTML = `
@@ -761,7 +1157,10 @@
       imgEl.style.display = "none";
     });
 
-    card.addEventListener("click", () => openLightbox(playlistIndex));
+    card.addEventListener("click", () => {
+      if (isDesignMode) return;
+      openLightbox(playlistIndex);
+    });
     return card;
   }
 
@@ -796,8 +1195,8 @@
       const headerDiv = document.createElement("div");
       headerDiv.className = "category-block-header";
       headerDiv.innerHTML = `
-        <h3 class="canva-display ${sec.grad} category-block-title">${escapeHtml(sec.title)}</h3>
-        <span class="category-block-sub">${escapeHtml(sec.sub)} · ${items.length} VIDEO</span>
+        <h3 class="canva-display ${sec.grad} category-block-title" data-design-el="cat-title-${sec.id}" data-design-label="Tiêu đề mục ${escapeHtml(sec.title)}">${escapeHtml(sec.title)}</h3>
+        <span class="category-block-sub" data-design-el="cat-sub-${sec.id}" data-design-label="Phụ đề mục ${escapeHtml(sec.title)}">${escapeHtml(sec.sub)} · ${items.length} VIDEO</span>
       `;
 
       const grid = document.createElement("div");
@@ -817,15 +1216,15 @@
   }
 
   function renderAll() {
-    applyDesign();
     renderProfile();
     renderFilterTabs();
     renderWorks();
+    applyDesign();
     syncDesignControls();
     syncEditorFields();
   }
 
-  // Lightbox
+  // ---------- Lightbox ----------
   function loadLightboxItem(index) {
     const video = currentPlaylist[index];
     if (!video) return;
@@ -855,8 +1254,10 @@
     document.body.style.overflow = "";
   }
 
+  // ---------- Editor Form Sync ----------
   function syncEditorFields() {
     const p = state.profile;
+    if (edPortfolioText) edPortfolioText.value = p.heroPortfolioText || "PORTFOLIO";
     edDisplayName.value = p.displayName || p.name || "";
     edHeroKicker.value = p.heroKicker || "";
     edHeroLead.value = p.heroLead || "";
@@ -899,6 +1300,7 @@
       b.addEventListener("click", () => {
         const i = Number(b.getAttribute("data-move-up"));
         if (i <= 0) return;
+        pushHistory();
         [state.videos[i - 1], state.videos[i]] = [state.videos[i], state.videos[i - 1]];
         saveDraft();
         renderAll();
@@ -909,6 +1311,7 @@
       b.addEventListener("click", () => {
         const i = Number(b.getAttribute("data-move-down"));
         if (i >= state.videos.length - 1) return;
+        pushHistory();
         [state.videos[i + 1], state.videos[i]] = [state.videos[i], state.videos[i + 1]];
         saveDraft();
         renderAll();
@@ -918,10 +1321,11 @@
     edVideoList.querySelectorAll("[data-del-vid]").forEach((b) => {
       b.addEventListener("click", () => {
         const i = Number(b.getAttribute("data-del-vid"));
+        pushHistory();
         state.videos.splice(i, 1);
         saveDraft();
         renderAll();
-        showToast("Đã xoá video khỏi danh sách.");
+        showToast("Đã xoá video — bấm ↶ Quay lại để hoàn tác.");
       });
     });
   }
@@ -930,11 +1334,38 @@
     return `window.PORTFOLIO_DATA = ${JSON.stringify(state, null, 2)};\n`;
   }
 
-  // Bind Global Design Controls (instant live preview!)
+  // ---------- Bind Global Design Controls (with clean single-step Undo!) ----------
   function bindDesignControl(el, key, isNumber = false, valEl = null, suffix = "") {
+    if (!el) return;
+    let gestureSnap = null;
+    if (el.tagName === "INPUT") {
+      el.addEventListener("pointerdown", () => {
+        gestureSnap = captureSnapshot();
+      });
+      el.addEventListener("focus", () => {
+        if (!gestureSnap) gestureSnap = captureSnapshot();
+      });
+      el.addEventListener("change", () => {
+        if (gestureSnap) {
+          pushHistory(gestureSnap);
+          gestureSnap = null;
+        }
+      });
+    }
+
     const eventName = el.tagName === "SELECT" ? "change" : "input";
     el.addEventListener(eventName, () => {
-      state.design[key] = isNumber ? Number(el.value) : el.value;
+      if (el.tagName === "SELECT") {
+        let nextVal = el.value;
+        if (nextVal === "__custom__") {
+          nextVal = askForCustomFont(el, state.design[key]);
+          if (!nextVal) return;
+        }
+        pushHistory();
+        state.design[key] = isNumber ? Number(nextVal) : nextVal;
+      } else {
+        state.design[key] = isNumber ? Number(el.value) : el.value;
+      }
       if (valEl) valEl.textContent = `${state.design[key]}${suffix}`;
       saveDraft();
       applyDesign();
@@ -951,41 +1382,103 @@
   bindDesignControl(dsGradStart, "gradStart", false);
   bindDesignControl(dsGradEnd, "gradEnd", false);
   bindDesignControl(dsGradAngle, "gradAngle", true, dsGradAngleVal, "°");
+  bindDesignControl(dsPortraitScale, "portraitScale", true, dsPortraitScaleVal, "%");
+  bindDesignControl(dsPortraitX, "portraitX", true, dsPortraitXVal, "px");
+  bindDesignControl(dsPortraitY, "portraitY", true, dsPortraitYVal, "px");
   bindDesignControl(dsHeroH, "heroHeightVh", true, dsHeroHVal, "vh");
   bindDesignControl(dsHeroPosY, "heroPosY", true, dsHeroPosYVal, "%");
   bindDesignControl(dsHeroZoom, "heroZoom", true, dsHeroZoomVal, "%");
   bindDesignControl(dsColsWide, "colsWide", true);
   bindDesignControl(dsColsReel, "colsReel", true);
 
+  if (dsTogglePortrait) {
+    dsTogglePortrait.addEventListener("click", () => {
+      pushHistory();
+      state.design.portraitHidden = !state.design.portraitHidden;
+      saveDraft();
+      applyDesign();
+      syncDesignControls();
+      showToast(state.design.portraitHidden ? "Đã ẩn ảnh chân dung — bấm ↶ Quay lại để hoàn tác." : "Đã hiện lại ảnh chân dung.");
+    });
+  }
+
+  if (dsRestoreAllDeleted) {
+    dsRestoreAllDeleted.addEventListener("click", () => {
+      pushHistory();
+      Object.keys(state.design.elements || {}).forEach((id) => {
+        if (state.design.elements[id]) delete state.design.elements[id].hidden;
+      });
+      state.design.portraitHidden = false;
+      state.design.hiddenSections = [];
+      saveDraft();
+      applyDesign();
+      syncDesignControls();
+      showToast("Đã khôi phục toàn bộ mục đã xoá!");
+    });
+  }
+
   dsResetPositions.addEventListener("click", () => {
+    pushHistory();
     state.design.elements = {};
+    state.design.portraitHidden = false;
+    state.design.hiddenSections = [];
     saveDraft();
     applyDesign();
+    syncDesignControls();
     if (selectedElId) selectDesignElement(selectedElId);
-    showToast("Đã đặt lại toàn bộ vị trí & cỡ chữ riêng về mặc định.");
+    showToast("Đã đặt lại toàn bộ vị trí, kiểu chữ và mục đã ẩn về mặc định.");
   });
 
-  // Floating Canva Toolbar actions
+  // ---------- Floating Canva Toolbar Actions ----------
+  if (stUndoBtn) stUndoBtn.addEventListener("click", performUndo);
+  if (stRedoBtn) stRedoBtn.addEventListener("click", performRedo);
+
   stFontSelect.addEventListener("change", () => {
-    updateSelectedElement({ fontFamily: stFontSelect.value });
+    if (!selectedElId) return;
+    let fontVal = stFontSelect.value;
+    if (fontVal === "__custom__") {
+      const prev = (state.design.elements[selectedElId] && state.design.elements[selectedElId].fontFamily) || "";
+      fontVal = askForCustomFont(stFontSelect, prev);
+      if (!fontVal) return;
+    }
+    updateSelectedElement({ fontFamily: fontVal });
   });
 
-  stSizeInput.addEventListener("input", () => {
+  stSizeInput.addEventListener("change", () => {
     const v = Number(stSizeInput.value);
-    if (v >= 10 && v <= 200) updateSelectedElement({ fontSize: v });
+    if (v >= 10 && v <= 360) updateSelectedElement({ fontSize: v });
   });
 
   stSizeDec.addEventListener("click", () => {
-    const v = Math.max(10, (Number(stSizeInput.value) || 20) - 2);
+    const step = Number(stSizeInput.value) > 70 ? 6 : 2;
+    const v = Math.max(10, (Number(stSizeInput.value) || 20) - step);
     stSizeInput.value = String(v);
     updateSelectedElement({ fontSize: v });
   });
 
   stSizeInc.addEventListener("click", () => {
-    const v = Math.min(200, (Number(stSizeInput.value) || 20) + 2);
+    const step = Number(stSizeInput.value) >= 70 ? 6 : 2;
+    const v = Math.min(360, (Number(stSizeInput.value) || 20) + step);
     stSizeInput.value = String(v);
     updateSelectedElement({ fontSize: v });
   });
+
+  if (stColorInput) {
+    let colorSnap = null;
+    stColorInput.addEventListener("pointerdown", () => {
+      colorSnap = captureSnapshot();
+    });
+    stColorInput.addEventListener("input", () => {
+      updateSelectedElement({ color: stColorInput.value }, false);
+    });
+    stColorInput.addEventListener("change", () => {
+      if (colorSnap) {
+        pushHistory(colorSnap);
+        colorSnap = null;
+      }
+      updateSelectedElement({ color: stColorInput.value }, false);
+    });
+  }
 
   document.querySelectorAll("[data-st-align]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -997,12 +1490,18 @@
 
   stResetEl.addEventListener("click", () => {
     if (!selectedElId) return;
+    pushHistory();
     delete state.design.elements[selectedElId];
     saveDraft();
     applyDesign();
+    renderDeletedList();
     selectDesignElement(selectedElId);
-    showToast("Đã đặt lại khối này về vị trí gốc.");
+    showToast("Đã đặt lại khối này về vị trí & kiểu chữ gốc.");
   });
+
+  if (stDeleteEl) {
+    stDeleteEl.addEventListener("click", deleteSelectedElement);
+  }
 
   stToggleDrawer.addEventListener("click", () => {
     if (editorModal.hasAttribute("hidden")) {
@@ -1019,10 +1518,14 @@
 
   stExitDesign.addEventListener("click", exitDesignMode);
 
-  // Event wiring
-  window.addEventListener("scroll", () => {
-    header.classList.toggle("scrolled", window.scrollY > 24);
-  }, { passive: true });
+  // ---------- General UI Events ----------
+  window.addEventListener(
+    "scroll",
+    () => {
+      header.classList.toggle("scrolled", window.scrollY > 24);
+    },
+    { passive: true }
+  );
 
   mobileToggle.addEventListener("click", () => {
     const isHidden = mobileDrawer.hasAttribute("hidden");
@@ -1057,7 +1560,7 @@
   openEditorBtn.addEventListener("click", () => enterDesignMode(true));
   closeEditorBtn.addEventListener("click", () => {
     editorModal.setAttribute("hidden", "");
-    showToast("Đã thu gọn bảng — bạn có thể kéo thả trực tiếp trên trang!");
+    showToast("Đã thu gọn bảng — bạn có thể kéo thả, đổi font hoặc xoá trực tiếp trên trang!");
   });
 
   document.querySelectorAll(".ed-tab").forEach((tab) => {
@@ -1065,7 +1568,9 @@
   });
 
   edApplyProfile.addEventListener("click", () => {
+    pushHistory();
     const p = state.profile;
+    if (edPortfolioText) p.heroPortfolioText = edPortfolioText.value.trim() || "PORTFOLIO";
     p.displayName = edDisplayName.value.trim() || p.displayName;
     p.heroKicker = edHeroKicker.value.trim();
     p.heroLead = edHeroLead.value.trim();
@@ -1099,6 +1604,7 @@
       showToast("Vui lòng nhập Tên video và Link Google Drive hợp lệ!");
       return;
     }
+    pushHistory();
     const cat = edNewCat.value;
     const labelMap = {
       film: "FILM",
@@ -1145,27 +1651,79 @@
   });
 
   edResetBtn.addEventListener("click", () => {
+    pushHistory();
     localStorage.removeItem(STORAGE_KEY);
     state = cloneData(DEFAULT_DATA);
-    state.design = Object.assign(cloneData(DEFAULT_DESIGN), state.design || {});
-    if (!state.design.elements) state.design.elements = {};
-    cmsSyncStatus.textContent = "Đã khôi phục thiết kế & nội dung gốc";
+    normalizeDesignState();
+    if (cmsSyncStatus) cmsSyncStatus.textContent = "Đã khôi phục thiết kế & nội dung gốc";
     renderAll();
-    if (selectedElId) selectDesignElement(selectedElId);
+    selectDesignElement(null);
     showToast("Đã khôi phục toàn bộ thiết kế & nội dung mặc định.");
   });
 
+  // ---------- Keyboard Shortcuts (Lightbox + Undo/Redo + Delete + Arrow Nudge) ----------
   document.addEventListener("keydown", (e) => {
     if (!lightboxEl.hasAttribute("hidden")) {
       if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowLeft") lightboxPrev.click();
       if (e.key === "ArrowRight") lightboxNext.click();
-    } else if (isDesignMode && e.key === "Escape") {
-      if (!editorModal.hasAttribute("hidden")) {
+      return;
+    }
+
+    if (!isDesignMode) return;
+
+    const active = document.activeElement;
+    const isTyping =
+      active &&
+      (["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName) || active.isContentEditable);
+
+    if (e.key === "Escape") {
+      if (active && active.isContentEditable) {
+        active.blur();
+      } else if (!editorModal.hasAttribute("hidden")) {
         editorModal.setAttribute("hidden", "");
       } else {
         selectDesignElement(null);
       }
+      return;
+    }
+
+    if (isTyping) return;
+
+    // Undo / Redo (Ctrl+Z / Cmd+Z, Ctrl+Y / Cmd+Shift+Z)
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+      e.preventDefault();
+      performUndo();
+      return;
+    }
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey))
+    ) {
+      e.preventDefault();
+      performRedo();
+      return;
+    }
+
+    // Delete selected element with Delete / Backspace
+    if ((e.key === "Delete" || e.key === "Backspace") && selectedElId) {
+      e.preventDefault();
+      deleteSelectedElement();
+      return;
+    }
+
+    // Precision arrow-key nudging (1px, or 10px with Shift) like Photoshop/Canva
+    if (selectedElId && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      const step = e.shiftKey ? 10 : 1;
+      const cfg = state.design.elements[selectedElId] || {};
+      let nx = Number(cfg.x || 0);
+      let ny = Number(cfg.y || 0);
+      if (e.key === "ArrowLeft") nx -= step;
+      if (e.key === "ArrowRight") nx += step;
+      if (e.key === "ArrowUp") ny -= step;
+      if (e.key === "ArrowDown") ny += step;
+      updateSelectedElement({ x: nx, y: ny });
     }
   });
 
@@ -1185,7 +1743,7 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
   }
 
-  // Init
+  // ---------- Init ----------
   loadSavedDraft();
   renderAll();
   initCanvaCanvasInteractions();

@@ -8,34 +8,39 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050507'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='28' fill='%235ce1e6'%3ETA%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&family=Phudu:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <!-- Canva-Style Floating Design Toolbar (Visible ONLY in ?edit=1 / Design Mode) -->
   <div class="studio-bar" id="studio-bar" hidden>
     <div class="studio-bar-inner">
       <div class="studio-left">
-        <span class="studio-pill-badge">CHẾ ĐỘ THIẾT KẾ</span>
-        <span class="studio-selection-label" id="studio-selected-label">Click bất kỳ chữ/khối nào để chọn · Kéo để di chuyển</span>
+        <span class="studio-pill-badge">THIẾT KẾ</span>
+        <button type="button" class="st-btn" id="st-undo" title="Quay lại bước trước (Ctrl+Z)" disabled>↶ Quay lại</button>
+        <button type="button" class="st-btn" id="st-redo" title="Làm lại (Ctrl+Y)" disabled>↷</button>
+        <span class="studio-selection-label" id="studio-selected-label">Click chữ/khối để chọn · Kéo để di chuyển</span>
       </div>
 
       <div class="studio-controls" id="studio-el-controls" hidden>
         <div class="studio-group" title="Đổi font chữ riêng cho khối đang chọn">
           <select id="st-font-select" class="st-select" aria-label="Font chữ khối đang chọn">
             <option value="">Font mặc định</option>
+            <option value="Phudu">Phudu</option>
+            <option value="Inter">Inter</option>
+            <option value="Anton">Anton (Canva)</option>
             <option value="Montserrat">Montserrat</option>
             <option value="Barlow Condensed">Barlow Condensed</option>
-            <option value="Anton">Anton</option>
             <option value="Oswald">Oswald</option>
             <option value="Be Vietnam Pro">Be Vietnam Pro</option>
+            <option value="__custom__">+ Nhập font khác trên máy...</option>
           </select>
         </div>
 
         <div class="studio-group" title="Chỉnh cỡ chữ khối đang chọn">
-          <span class="studio-lbl">Cỡ chữ</span>
+          <span class="studio-lbl">Cỡ</span>
           <button type="button" class="st-btn" id="st-size-dec" aria-label="Giảm cỡ chữ">−</button>
-          <input type="number" id="st-size-input" class="st-num" min="10" max="200" step="1" />
+          <input type="number" id="st-size-input" class="st-num" min="10" max="360" step="2" />
           <button type="button" class="st-btn" id="st-size-inc" aria-label="Tăng cỡ chữ">+</button>
         </div>
 
@@ -45,34 +50,39 @@
           <button type="button" class="st-btn" data-st-align="right" title="Căn phải">Phải</button>
         </div>
 
+        <div class="studio-group" title="Đổi màu chữ riêng">
+          <input type="color" id="st-color-input" class="st-color" value="#ffffff" aria-label="Màu chữ khối đang chọn" />
+        </div>
+
         <div class="studio-group" title="Tọa độ đã kéo (X, Y)">
           <span class="studio-xy" id="st-xy-readout">X: 0 · Y: 0</span>
-          <button type="button" class="st-btn" id="st-reset-el" title="Đặt lại vị trí & cỡ chữ khối này">Đặt lại</button>
+          <button type="button" class="st-btn" id="st-reset-el" title="Đặt lại vị trí & kiểu chữ khối này">Đặt lại</button>
+          <button type="button" class="st-btn st-btn-danger" id="st-delete-el" title="Xoá khối đang chọn (phím Delete)">🗑 Xoá</button>
         </div>
       </div>
 
       <div class="studio-right">
         <button type="button" class="st-btn st-btn-accent" id="st-toggle-drawer">Bảng thiết kế</button>
-        <button type="button" class="st-btn st-btn-save" id="st-quick-save">Lưu lên Web</button>
+        <button type="button" class="st-btn st-btn-save" id="st-quick-save">Lưu Web</button>
         <button type="button" class="st-btn st-btn-exit" id="st-exit-design" title="Thoát chế độ thiết kế">Thoát ×</button>
       </div>
     </div>
   </div>
 
-  <!-- Clean Top Header -->
+  <!-- Clean Top Header (Every item selectable, draggable, editable, and deletable in Design Mode) -->
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand-mark" aria-label="Nguyễn Trâm Anh Portfolio">
-        <span class="brand-name">TRÂM ANH</span>
-        <span class="brand-sub">VIDEO EDITOR</span>
-      </a>
+      <div class="brand-mark">
+        <a href="#top" class="brand-name" id="header-brand-name" data-design-el="header-brand-name" data-design-label="Logo chữ (TRÂM ANH)">TRÂM ANH</a>
+        <span class="brand-sub" id="header-brand-sub" data-design-el="header-brand-sub" data-design-label="Phụ đề (VIDEO EDITOR)">VIDEO EDITOR</span>
+      </div>
 
       <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
-        <a href="#about">GIỚI THIỆU</a>
-        <a href="#skills">KỸ NĂNG</a>
-        <a href="#experience">KINH NGHIỆM</a>
-        <a href="#works">DỰ ÁN</a>
-        <a href="#contact">LIÊN HỆ</a>
+        <a href="#about" data-design-el="nav-about" data-design-label="Menu: GIỚI THIỆU">GIỚI THIỆU</a>
+        <a href="#skills" data-design-el="nav-skills" data-design-label="Menu: KỸ NĂNG">KỸ NĂNG</a>
+        <a href="#experience" data-design-el="nav-experience" data-design-label="Menu: KINH NGHIỆM">KINH NGHIỆM</a>
+        <a href="#works" data-design-el="nav-works" data-design-label="Menu: DỰ ÁN">DỰ ÁN</a>
+        <a href="#contact" data-design-el="nav-contact" data-design-label="Menu: LIÊN HỆ">LIÊN HỆ</a>
       </nav>
 
       <div class="header-actions">
@@ -82,6 +92,8 @@
           target="_blank"
           rel="noopener noreferrer"
           class="nav-cv-btn"
+          data-design-el="header-cv-btn"
+          data-design-label="Nút XEM CV (PDF)"
         >
           XEM CV (PDF)
         </a>
@@ -118,16 +130,33 @@
   </header>
 
   <main id="top">
-    <!-- Full-Bleed Canva PORTFOLIO Hero -->
+    <!-- 3-Layer Editable Hero: Pinterest Blurred BG + Live Editable PORTFOLIO Text + HD Transparent Portrait PNG -->
     <section class="hero" aria-label="Trang bìa Portfolio">
       <div class="hero-banner-stage">
         <img
-          id="hero-portrait-img"
-          src="assets/hero-composite.jpg?v=7"
-          alt="Nguyễn Trâm Anh — Video Editor &amp; Content Creator Portfolio"
-          class="hero-banner-img"
+          id="hero-bg-img"
+          src="assets/hero-bg.jpg?v=9"
+          alt=""
+          class="hero-bg-img"
           fetchpriority="high"
         />
+
+        <div
+          id="hero-portfolio-text"
+          class="hero-portfolio-text canva-gradient-lr"
+          data-design-el="hero-portfolio-text"
+          data-design-label="Chữ PORTFOLIO"
+          data-inline-field="heroPortfolioText"
+        >PORTFOLIO</div>
+
+        <img
+          id="hero-portrait-img"
+          src="assets/hero-portrait.png?v=9"
+          alt="Nguyễn Trâm Anh — Video Editor &amp; Content Creator"
+          class="hero-portrait-cutout"
+          fetchpriority="high"
+        />
+
         <div class="hero-banner-vignette" aria-hidden="true"></div>
       </div>
 
@@ -140,20 +169,8 @@
           </p>
         </div>
 
-        <div class="hero-cta-group" data-design-el="hero-cta" data-design-label="Cụm nút Trang bìa">
-          <a href="#contact" class="pill-btn pill-primary" id="hero-contact-btn">LIÊN HỆ NGAY</a>
-          <div class="pill-group" role="group" aria-label="Hành động nhanh">
-            <a href="#works" class="pill-seg pill-seg-active" id="hero-works-btn">25 DỰ ÁN</a>
-            <a
-              id="hero-cv-btn"
-              href="https://drive.google.com/file/d/190BhRVYPPYDPsVd6QNLhHfk6fInbT_NI/view"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="pill-seg"
-            >
-              CV
-            </a>
-          </div>
+        <div class="hero-cta-group">
+          <a href="#contact" class="pill-btn pill-primary" id="hero-contact-btn" data-design-el="hero-contact-btn" data-design-label="Nút LIÊN HỆ NGAY">LIÊN HỆ NGAY</a>
         </div>
       </div>
     </section>
@@ -166,22 +183,22 @@
           <div class="intro-block">
             <h2 class="canva-display canva-gradient-lr intro-display" data-design-el="intro-heading" data-design-label="Tiêu đề INTRO/DUCTION">INTRO<br />DUCTION</h2>
 
-            <div class="intro-copy" data-design-el="intro-copy" data-design-label="Khối Giới thiệu">
-              <p class="intro-greeting" id="bio-greeting" data-inline-field="bioGreeting">XIN CHÀO, MÌNH LÀ TRÂM ANH,</p>
-              <div id="bio-paragraphs" class="intro-paragraphs"></div>
+            <div class="intro-copy">
+              <p class="intro-greeting" id="bio-greeting" data-design-el="bio-greeting" data-design-label="Câu chào Giới thiệu" data-inline-field="bioGreeting">XIN CHÀO, MÌNH LÀ TRÂM ANH,</p>
+              <div id="bio-paragraphs" class="intro-paragraphs" data-design-el="bio-paragraphs" data-design-label="Đoạn văn Giới thiệu"></div>
             </div>
           </div>
 
-          <div class="education-strip" aria-label="Học vấn" data-design-el="edu-strip" data-design-label="Khối Học vấn">
-            <div class="edu-cell">
+          <div class="education-strip" aria-label="Học vấn">
+            <div class="edu-cell" data-design-el="edu-school-block" data-design-label="Khối Học vấn">
               <span class="edu-label">HỌC VẤN</span>
               <span class="edu-value" id="edu-school">ĐẠI HỌC HOA SEN</span>
             </div>
-            <div class="edu-cell">
+            <div class="edu-cell" data-design-el="edu-major-block" data-design-label="Khối Chuyên ngành">
               <span class="edu-label">CHUYÊN NGÀNH</span>
               <span class="edu-value" id="edu-major">MARKETING</span>
             </div>
-            <div class="edu-cell">
+            <div class="edu-cell" data-design-el="edu-period-block" data-design-label="Khối Thời gian học">
               <span class="edu-label">THỜI GIAN</span>
               <span class="edu-value" id="edu-period">2019 – 2022</span>
             </div>
@@ -239,12 +256,12 @@
             </p>
 
             <div class="contact-grid">
-              <div class="contact-item">
+              <div class="contact-item" data-design-el="contact-item-location" data-design-label="Khối Khu vực">
                 <span class="contact-label">KHU VỰC</span>
                 <span class="contact-value" id="contact-location">PHÚ NHUẬN, TP. HỒ CHÍ MINH</span>
               </div>
 
-              <div class="contact-item">
+              <div class="contact-item" data-design-el="contact-item-email" data-design-label="Khối Email">
                 <span class="contact-label">EMAIL</span>
                 <div class="contact-value-col">
                   <a href="mailto:tramanh.marketing@gmail.com" class="contact-link" id="contact-email-link">TRAMANH.MARKETING@GMAIL.COM</a>
@@ -252,7 +269,7 @@
                 </div>
               </div>
 
-              <div class="contact-item">
+              <div class="contact-item" data-design-el="contact-item-phone" data-design-label="Khối Điện thoại">
                 <span class="contact-label">ĐIỆN THOẠI</span>
                 <div class="contact-value-col">
                   <a href="tel:0919377359" class="contact-link" id="contact-phone-link">0919 377 359</a>
@@ -262,7 +279,7 @@
             </div>
 
             <div class="contact-actions">
-              <a href="mailto:tramanh.marketing@gmail.com?subject=Li%C3%AAn%20h%E1%BB%87%20h%E1%BB%A3p%20t%C3%A1c%20Video%20Editor" class="pill-btn pill-primary" id="contact-email-cta">
+              <a href="mailto:tramanh.marketing@gmail.com?subject=Li%C3%AAn%20h%E1%BB%87%20h%E1%BB%A3p%20t%C3%A1c%20Video%20Editor" class="pill-btn pill-primary" id="contact-email-cta" data-design-el="contact-email-cta" data-design-label="Nút GỬI EMAIL NGAY">
                 GỬI EMAIL NGAY
               </a>
               <a
@@ -271,6 +288,8 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 class="pill-btn pill-outline"
+                data-design-el="contact-cv-cta"
+                data-design-label="Nút XEM / TẢI CV"
               >
                 XEM / TẢI CV (PDF)
               </a>
@@ -283,7 +302,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 NGUYỄN TRÂM ANH — VIDEO EDITOR &amp; CONTENT CREATOR</span>
+      <span id="footer-copy" data-design-el="footer-copy" data-design-label="Dòng bản quyền cuối trang">© 2026 NGUYỄN TRÂM ANH — VIDEO EDITOR &amp; CONTENT CREATOR</span>
       <div class="footer-right">
         <button type="button" class="editor-trigger-btn" id="open-editor-btn" title="Mở trình thiết kế & chỉnh sửa">
           THIẾT KẾ &amp; CHỈNH SỬA
@@ -351,7 +370,7 @@
       <div class="editor-header">
         <div>
           <h2 class="editor-title">STUDIO THIẾT KẾ PORTFOLIO</h2>
-          <p class="editor-status" id="cms-sync-status">Click trực tiếp trên trang để kéo vị trí &amp; chỉnh cỡ chữ</p>
+          <p class="editor-status" id="cms-sync-status">Click trực tiếp trên trang để kéo, đổi font, xoá hoặc Ctrl+Z</p>
         </div>
         <button type="button" class="icon-btn" id="close-editor-btn" aria-label="Thu gọn bảng thiết kế" title="Thu gọn bảng để xem toàn màn hình">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -369,7 +388,7 @@
         <!-- Tab 1: Canva/PS Visual Design Controls -->
         <div class="ed-panel" id="ed-panel-design">
           <div class="ed-tip-banner">
-            <strong>Mẹo như Canva / PS:</strong> Bấm thu gọn bảng (<code>×</code>) rồi click vào bất kỳ chữ/khối nào trên trang để <strong>kéo thả vị trí tự do</strong>, chỉnh cỡ chữ ở thanh trên cùng, hoặc <strong>nhấp đúp để gõ sửa chữ</strong>!
+            <strong>Mẹo như Canva / PS:</strong> Bấm thu gọn bảng (<code>×</code>) rồi click vào <strong>bất kỳ mục nào</strong> (kể cả thanh menu trên cùng, chữ <code>PORTFOLIO</code>, nút, thẻ video…) để <strong>kéo thả</strong>, <strong>đổi font (Phudu / Inter / font trên máy)</strong>, <strong>nhấp đúp gõ sửa chữ</strong>, bấm <strong>🗑 Xoá</strong> (hoặc phím <code>Delete</code>) để xoá, và bấm <strong>↶ Quay lại</strong> (<code>Ctrl+Z</code>) nếu muốn hoàn tác!
           </div>
 
           <div class="ed-info-card">
@@ -379,19 +398,25 @@
                 <span>Font Tiêu đề</span>
                 <select id="ds-font-display">
                   <option value="Montserrat">Montserrat (Canva)</option>
-                  <option value="Barlow Condensed">Barlow Condensed</option>
+                  <option value="Phudu">Phudu</option>
+                  <option value="Inter">Inter</option>
                   <option value="Anton">Anton (Đậm cao)</option>
+                  <option value="Barlow Condensed">Barlow Condensed</option>
                   <option value="Oswald">Oswald</option>
                   <option value="Be Vietnam Pro">Be Vietnam Pro</option>
+                  <option value="__custom__">+ Nhập font trên máy...</option>
                 </select>
               </label>
               <label class="ed-field">
                 <span>Font Nội dung</span>
                 <select id="ds-font-body">
                   <option value="Barlow Condensed">Barlow Condensed (Canva)</option>
+                  <option value="Inter">Inter</option>
+                  <option value="Phudu">Phudu</option>
                   <option value="Be Vietnam Pro">Be Vietnam Pro</option>
                   <option value="Montserrat">Montserrat</option>
                   <option value="Oswald">Oswald</option>
+                  <option value="__custom__">+ Nhập font trên máy...</option>
                 </select>
               </label>
             </div>
@@ -439,17 +464,33 @@
           </div>
 
           <div class="ed-info-card" style="margin-top: 14px;">
-            <h3 class="ed-subhead">Khung ảnh bìa Hero &amp; Lưới Video</h3>
+            <h3 class="ed-subhead">Ảnh chân dung &amp; Nền trang bìa Hero</h3>
             <label class="ed-range-field">
-              <div class="ed-range-top"><span>Chiều cao ảnh bìa</span><strong id="ds-hero-h-val">76vh</strong></div>
+              <div class="ed-range-top"><span>Kích cỡ ảnh chân dung</span><strong id="ds-portrait-scale-val">100%</strong></div>
+              <input type="range" id="ds-portrait-scale" min="50" max="135" step="2" value="100" />
+            </label>
+            <label class="ed-range-field">
+              <div class="ed-range-top"><span>Dịch ảnh chân dung Trái / Phải</span><strong id="ds-portrait-x-val">0px</strong></div>
+              <input type="range" id="ds-portrait-x" min="-300" max="300" step="5" value="0" />
+            </label>
+            <label class="ed-range-field">
+              <div class="ed-range-top"><span>Dịch ảnh chân dung Lên / Xuống</span><strong id="ds-portrait-y-val">0px</strong></div>
+              <input type="range" id="ds-portrait-y" min="-160" max="160" step="4" value="0" />
+            </label>
+            <button type="button" class="copy-btn ed-full-btn" id="ds-toggle-portrait" style="margin-bottom: 12px;">
+              ẨN ẢNH CHÂN DUNG
+            </button>
+
+            <label class="ed-range-field">
+              <div class="ed-range-top"><span>Chiều cao khung bìa</span><strong id="ds-hero-h-val">76vh</strong></div>
               <input type="range" id="ds-hero-h" min="45" max="92" step="2" value="76" />
             </label>
             <label class="ed-range-field">
-              <div class="ed-range-top"><span>Dịch khung ảnh lên / xuống</span><strong id="ds-hero-posy-val">20%</strong></div>
-              <input type="range" id="ds-hero-posy" min="0" max="100" step="2" value="20" />
+              <div class="ed-range-top"><span>Dịch ảnh nền Lên / Xuống</span><strong id="ds-hero-posy-val">50%</strong></div>
+              <input type="range" id="ds-hero-posy" min="0" max="100" step="2" value="50" />
             </label>
             <label class="ed-range-field">
-              <div class="ed-range-top"><span>Phóng to ảnh bìa</span><strong id="ds-hero-zoom-val">100%</strong></div>
+              <div class="ed-range-top"><span>Phóng to ảnh nền</span><strong id="ds-hero-zoom-val">100%</strong></div>
               <input type="range" id="ds-hero-zoom" min="100" max="135" step="1" value="100" />
             </label>
             <div class="ed-row-2" style="margin-top: 8px;">
@@ -473,17 +514,29 @@
             </div>
           </div>
 
+          <div class="ed-info-card" id="ds-deleted-card" style="margin-top: 14px;" hidden>
+            <h3 class="ed-subhead">Các mục đã xoá (Bấm để khôi phục)</h3>
+            <div id="ds-deleted-list" class="ed-video-list"></div>
+            <button type="button" class="copy-btn ed-full-btn" id="ds-restore-all-deleted" style="margin-top: 10px;">
+              KHÔI PHỤC TẤT CẢ MỤC ĐÃ XOÁ
+            </button>
+          </div>
+
           <div class="ed-info-card" style="margin-top: 14px;">
-            <h3 class="ed-subhead">Thứ tự các mục trên trang</h3>
+            <h3 class="ed-subhead">Thứ tự &amp; Ẩn/Hiện các mục lớn</h3>
             <div id="ds-section-order" class="ed-video-list"></div>
             <button type="button" class="copy-btn ed-full-btn" id="ds-reset-positions" style="margin-top: 12px;">
-              ĐẶT LẠI TẤT CẢ VỊ TRÍ ĐÃ KÉO THẢ
+              ĐẶT LẠI TẤT CẢ VỊ TRÍ &amp; KIỂU CHỮ ĐÃ CHỈNH
             </button>
           </div>
         </div>
 
         <!-- Tab 2: Profile, Education, Skills, Contact -->
         <div class="ed-panel" id="ed-panel-profile" hidden>
+          <label class="ed-field">
+            <span>Chữ lớn trang bìa (VD: PORTFOLIO)</span>
+            <input type="text" id="ed-portfolio-text" />
+          </label>
           <label class="ed-field">
             <span>Họ tên hiển thị dưới bìa</span>
             <input type="text" id="ed-display-name" />
@@ -659,7 +712,7 @@
   <!-- Toast notification -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="data.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

@@ -26,8 +26,11 @@
   --body-size: 18px;
   --section-pad: 92px;
   --hero-height: 76vh;
-  --hero-pos-y: 20%;
+  --hero-pos-y: 50%;
   --hero-zoom: 1;
+  --portrait-scale: 1;
+  --portrait-x: 0px;
+  --portrait-y: 0px;
   --cols-wide: 2;
   --cols-reel: 4;
   --radius-sm: 8px;
@@ -93,6 +96,17 @@ button {
   padding: 0 28px;
 }
 
+.design-hidden {
+  display: none !important;
+}
+
+.design-custom-color {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
 /* ---------- Canva-Style Floating Top Toolbar ---------- */
 .studio-bar {
   position: fixed;
@@ -156,7 +170,7 @@ button {
   font-size: 11.5px;
   color: #d7e0ec;
   white-space: nowrap;
-  max-width: 170px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -190,6 +204,12 @@ button {
   color: #74ecff;
 }
 
+.st-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .st-btn.active {
   background: #168bff;
   border-color: #74ecff;
@@ -208,6 +228,18 @@ button {
   color: #ffffff;
 }
 
+.st-btn-danger {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fca5a5;
+}
+
+.st-btn-danger:hover {
+  background: #ef4444;
+  border-color: #f87171;
+  color: #ffffff;
+}
+
 .st-btn-exit {
   background: rgba(248, 113, 113, 0.14);
   border-color: rgba(248, 113, 113, 0.35);
@@ -215,43 +247,65 @@ button {
 }
 
 .st-num {
-  width: 54px;
+  width: 52px;
+  padding: 4px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #070a10;
+  color: #ffffff;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.st-select {
+  max-width: 135px;
   padding: 4px 6px;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: #070a10;
   color: #ffffff;
-  font-size: 12px;
-  text-align: center;
+  font-size: 11.5px;
 }
 
-.st-select {
-  padding: 4px 8px;
+.st-color {
+  width: 28px;
+  height: 26px;
+  padding: 1px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   background: #070a10;
-  color: #ffffff;
-  font-size: 12px;
+  cursor: pointer;
 }
 
 /* ---------- Canva-Style Direct Selection & Dragging Visuals ---------- */
-body.design-mode [data-design-el] {
+body.design-mode [data-design-el]:not(.hero-portfolio-text) {
   position: relative;
+}
+
+body.design-mode [data-design-el] {
   cursor: grab;
   transition: outline-color 0.15s ease;
-  outline: 1px dashed rgba(116, 236, 255, 0.22);
-  outline-offset: 6px;
+  outline: 1px dashed rgba(116, 236, 255, 0.24);
+  outline-offset: 5px;
   border-radius: 6px;
 }
 
 body.design-mode [data-design-el]:hover {
-  outline: 1.5px dashed rgba(116, 236, 255, 0.72);
+  outline: 1.5px dashed rgba(116, 236, 255, 0.78);
 }
 
 body.design-mode [data-design-el].design-selected {
   outline: 2px solid #74ecff !important;
-  outline-offset: 6px;
+  outline-offset: 5px;
   z-index: 20;
+}
+
+body.design-mode .hero-portfolio-text.design-selected {
+  z-index: 2 !important;
+}
+
+body.design-mode .hero-portfolio-text[contenteditable="true"] {
+  z-index: 25 !important;
 }
 
 body.design-mode [data-design-el].design-dragging {
@@ -279,10 +333,21 @@ body.design-mode [data-design-el].design-selected::before {
   z-index: 25;
 }
 
+/* Header elements show label BELOW so it never clips under the top studio bar */
+body.design-mode .site-header [data-design-el].design-selected::before {
+  top: calc(100% + 7px);
+  bottom: auto;
+}
+
+body.design-mode .hero-portfolio-text.design-selected::before {
+  top: 6px;
+  left: 8px;
+}
+
 body.design-mode [contenteditable="true"] {
   cursor: text !important;
   outline: 2px solid #38bdf8 !important;
-  background: rgba(22, 139, 255, 0.14);
+  background: rgba(22, 139, 255, 0.16);
 }
 
 /* ---------- Canva-Exact Gradient Headings ---------- */
@@ -502,37 +567,7 @@ body.design-mode [contenteditable="true"] {
   background: rgba(255, 255, 255, 0.1);
 }
 
-.pill-group {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(10px);
-}
-
-.pill-seg {
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: var(--text-secondary);
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.pill-seg:hover {
-  color: #ffffff;
-}
-
-.pill-seg-active {
-  background: linear-gradient(90deg, var(--canva-blue) 0%, #44bfff 100%);
-  color: #ffffff;
-}
-
-/* ---------- Restored Full-Bleed Canva PORTFOLIO Hero ---------- */
+/* ---------- 3-Layer Editable Canva PORTFOLIO Hero ---------- */
 .hero {
   padding-top: calc(var(--header-h) + var(--studio-h));
   background: var(--bg);
@@ -543,25 +578,66 @@ body.design-mode [contenteditable="true"] {
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  max-height: var(--hero-height);
   overflow: hidden;
   background: #02050a;
 }
 
-.hero-banner-img {
+.hero-bg-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: var(--hero-height);
+  height: 100%;
   object-fit: cover;
   object-position: center var(--hero-pos-y);
   transform: scale(var(--hero-zoom));
   transform-origin: center var(--hero-pos-y);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-portfolio-text {
+  position: absolute;
+  top: 6%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 96%;
+  text-align: center;
+  z-index: 2;
+  font-family: "Anton", var(--font-display);
+  font-weight: 400;
+  font-size: calc(clamp(4.4rem, 16.5vw, 15rem) * var(--display-scale));
+  line-height: 0.92;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  filter: drop-shadow(0 12px 34px rgba(0, 102, 204, 0.32));
+}
+
+.hero-portrait-cutout {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 86%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  transform: translate(calc(-50% + var(--portrait-x)), var(--portrait-y)) scale(var(--portrait-scale));
+  transform-origin: bottom center;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 36px rgba(0, 0, 0, 0.52));
 }
 
 .hero-banner-vignette {
   position: absolute;
   inset: 0;
+  z-index: 4;
   background:
-    linear-gradient(180deg, rgba(5, 5, 7, 0.28) 0%, rgba(5, 5, 7, 0) 18%, rgba(5, 5, 7, 0.1) 66%, var(--bg) 100%),
+    linear-gradient(180deg, rgba(5, 5, 7, 0.28) 0%, rgba(5, 5, 7, 0) 18%, rgba(5, 5, 7, 0.08) 68%, var(--bg) 100%),
     linear-gradient(90deg, var(--bg) 0%, rgba(5, 5, 7, 0) 9%, rgba(5, 5, 7, 0) 91%, var(--bg) 100%);
   pointer-events: none;
 }
@@ -575,7 +651,7 @@ body.design-mode [contenteditable="true"] {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px 32px;
-  z-index: 2;
+  z-index: 6;
 }
 
 .hero-identity {
