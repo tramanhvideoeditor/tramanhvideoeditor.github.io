@@ -3,7 +3,7 @@
   if (!DEFAULT_DATA) return;
 
   const STORAGE_KEY = "tram_anh_portfolio_draft_v9";
-  const ASSET_VER = "9";
+  const ASSET_VER = "10";
   const MAX_HISTORY = 60;
 
   const DEFAULT_DESIGN = {
