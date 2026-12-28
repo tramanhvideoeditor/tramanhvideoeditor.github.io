@@ -9,10 +9,10 @@
   const GH_TOKEN_KEY = "tram_anh_gh_publish_token";
   const _ghHostMatch = /^([a-z0-9-]+)\.github\.io$/i.exec(window.location.hostname || "");
   const _ghPathSeg = (window.location.pathname || "").replace(/^\/+|\/+$/g, "").split("/")[0];
-  const GH_OWNER = _ghHostMatch ? _ghHostMatch[1] : "tramanhmarketing-cpu";
+  const GH_OWNER = _ghHostMatch ? _ghHostMatch[1] : "tramanhvideoeditor";
   const GH_REPO = _ghHostMatch
     ? (_ghPathSeg && _ghPathSeg !== "index.html" ? _ghPathSeg : `${_ghHostMatch[1]}.github.io`)
-    : "tramanhmarketing-cpu.github.io";
+    : "tramanhvideoeditor.github.io";
   const GH_FILE_PATH = "data.js";
 
   const DEFAULT_DESIGN = {

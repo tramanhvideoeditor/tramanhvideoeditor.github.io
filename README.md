@@ -1,8 +1,8 @@
 # Nguyễn Trâm Anh — Video Editor & Content Creator Portfolio
 
-🌐 **Live Website:** https://tramanhmarketing-cpu.github.io/  
+🌐 **Live Website:** https://tramanhvideoeditor.github.io/  
 📊 **Bảng tính Google Sheets quản lý nội dung:** https://docs.google.com/spreadsheets/d/1hF0Mm2Ai1ryGXaKwkB43pLLUA6fMGaDdknpnJj9J_Fo/edit  
-✏️ **Mở trình chỉnh sửa trực quan:** https://tramanhmarketing-cpu.github.io/?edit=1
+✏️ **Mở trình chỉnh sửa trực quan:** https://tramanhvideoeditor.github.io/?edit=1
 
 ---
 

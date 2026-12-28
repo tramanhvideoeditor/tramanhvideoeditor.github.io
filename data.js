@@ -2,7 +2,7 @@ window.PORTFOLIO_DATA = {
   cms: {
     sheetId: "1hF0Mm2Ai1ryGXaKwkB43pLLUA6fMGaDdknpnJj9J_Fo",
     sheetUrl: "https://docs.google.com/spreadsheets/d/1hF0Mm2Ai1ryGXaKwkB43pLLUA6fMGaDdknpnJj9J_Fo/edit",
-    githubEditUrl: "https://github.com/tramanhmarketing-cpu/tramanhmarketing-cpu.github.io/edit/main/data.js"
+    githubEditUrl: "https://github.com/tramanhvideoeditor/tramanhvideoeditor.github.io/edit/main/data.js"
   },
   design: {
     fontDisplay: "Phudu",
