@@ -18,7 +18,7 @@ window.PORTFOLIO_DATA = {
     heroHeightVh: 76,
     heroPosY: 50,
     heroZoom: 100,
-    portraitScale: 100,
+    portraitScale: 86,
     portraitX: 0,
     portraitY: 0,
     portraitHidden: false,

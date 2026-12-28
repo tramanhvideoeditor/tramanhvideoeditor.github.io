@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&family=Phudu:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <!-- Canva-Style Floating Design Toolbar (Visible ONLY in ?edit=1 / Design Mode) -->
@@ -19,11 +19,15 @@
         <span class="studio-pill-badge">THIẾT KẾ</span>
         <button type="button" class="st-btn" id="st-undo" title="Quay lại bước trước (Ctrl+Z)" disabled>↶ Quay lại</button>
         <button type="button" class="st-btn" id="st-redo" title="Làm lại (Ctrl+Y)" disabled>↷</button>
-        <span class="studio-selection-label" id="studio-selected-label">Click chữ/khối để chọn · Kéo để di chuyển</span>
+        <span class="studio-selection-label" id="studio-selected-label">Click chữ/ảnh bất kỳ để sửa · Kéo để di chuyển</span>
       </div>
 
       <div class="studio-controls" id="studio-el-controls" hidden>
-        <div class="studio-group" title="Đổi font chữ riêng cho khối đang chọn">
+        <div class="studio-group" id="st-edit-text-group">
+          <button type="button" class="st-btn st-btn-accent" id="st-edit-text" title="Gõ sửa nội dung chữ đang chọn (hoặc nhấp đúp)">✎ Sửa chữ</button>
+        </div>
+
+        <div class="studio-group" id="st-font-group" title="Đổi font chữ riêng cho khối đang chọn">
           <select id="st-font-select" class="st-select" aria-label="Font chữ khối đang chọn">
             <option value="">Font mặc định</option>
             <option value="Phudu">Phudu</option>
@@ -37,26 +41,26 @@
           </select>
         </div>
 
-        <div class="studio-group" title="Chỉnh cỡ chữ khối đang chọn">
-          <span class="studio-lbl">Cỡ</span>
-          <button type="button" class="st-btn" id="st-size-dec" aria-label="Giảm cỡ chữ">−</button>
+        <div class="studio-group" title="Chỉnh cỡ chữ hoặc kích thước ảnh đang chọn">
+          <span class="studio-lbl" id="st-size-lbl">Cỡ</span>
+          <button type="button" class="st-btn" id="st-size-dec" aria-label="Thu nhỏ">−</button>
           <input type="number" id="st-size-input" class="st-num" min="10" max="360" step="2" />
-          <button type="button" class="st-btn" id="st-size-inc" aria-label="Tăng cỡ chữ">+</button>
+          <button type="button" class="st-btn" id="st-size-inc" aria-label="Phóng to">+</button>
         </div>
 
-        <div class="studio-group" title="Căn lề khối đang chọn">
+        <div class="studio-group" id="st-align-group" title="Căn lề khối đang chọn">
           <button type="button" class="st-btn" data-st-align="left" title="Căn trái">Trái</button>
           <button type="button" class="st-btn" data-st-align="center" title="Căn giữa">Giữa</button>
           <button type="button" class="st-btn" data-st-align="right" title="Căn phải">Phải</button>
         </div>
 
-        <div class="studio-group" title="Đổi màu chữ riêng">
+        <div class="studio-group" id="st-color-group" title="Đổi màu chữ riêng">
           <input type="color" id="st-color-input" class="st-color" value="#ffffff" aria-label="Màu chữ khối đang chọn" />
         </div>
 
         <div class="studio-group" title="Tọa độ đã kéo (X, Y)">
-          <span class="studio-xy" id="st-xy-readout">X: 0 · Y: 0</span>
-          <button type="button" class="st-btn" id="st-reset-el" title="Đặt lại vị trí & kiểu chữ khối này">Đặt lại</button>
+          <span class="studio-xy" id="st-xy-readout">X:0 Y:0</span>
+          <button type="button" class="st-btn" id="st-reset-el" title="Đặt lại vị trí & kiểu khối này">Đặt lại</button>
           <button type="button" class="st-btn st-btn-danger" id="st-delete-el" title="Xoá khối đang chọn (phím Delete)">🗑 Xoá</button>
         </div>
       </div>
@@ -133,9 +137,15 @@
     <!-- 3-Layer Editable Hero: Pinterest Blurred BG + Live Editable PORTFOLIO Text + HD Transparent Portrait PNG -->
     <section class="hero" aria-label="Trang bìa Portfolio">
       <div class="hero-banner-stage">
+        <!-- Quick Layer Switcher visible ONLY in Design Mode so user can click/resize either Portrait OR PORTFOLIO text effortlessly -->
+        <div class="hero-layer-bar" id="hero-layer-bar" aria-label="Chọn lớp trang bìa">
+          <button type="button" class="hero-layer-btn active" id="layer-pick-text" title="Chọn chữ PORTFOLIO để kéo, đổi font hoặc sửa chữ">T Chữ PORTFOLIO</button>
+          <button type="button" class="hero-layer-btn" id="layer-pick-portrait" title="Chọn ảnh chân dung để thu nhỏ, phóng to, kéo thả hoặc xoá">🖼 Ảnh chân dung</button>
+        </div>
+
         <img
           id="hero-bg-img"
-          src="assets/hero-bg.jpg?v=9"
+          src="assets/hero-bg.jpg?v=11"
           alt=""
           class="hero-bg-img"
           fetchpriority="high"
@@ -151,9 +161,12 @@
 
         <img
           id="hero-portrait-img"
-          src="assets/hero-portrait.png?v=10"
+          src="assets/hero-portrait.png?v=11"
           alt="Nguyễn Trâm Anh — Video Editor &amp; Content Creator"
           class="hero-portrait-cutout"
+          data-design-el="hero-portrait"
+          data-design-label="Ảnh chân dung"
+          data-design-kind="portrait"
           fetchpriority="high"
         />
 
@@ -185,22 +198,22 @@
 
             <div class="intro-copy">
               <p class="intro-greeting" id="bio-greeting" data-design-el="bio-greeting" data-design-label="Câu chào Giới thiệu" data-inline-field="bioGreeting">XIN CHÀO, MÌNH LÀ TRÂM ANH,</p>
-              <div id="bio-paragraphs" class="intro-paragraphs" data-design-el="bio-paragraphs" data-design-label="Đoạn văn Giới thiệu"></div>
+              <div id="bio-paragraphs" class="intro-paragraphs"></div>
             </div>
           </div>
 
           <div class="education-strip" aria-label="Học vấn">
             <div class="edu-cell" data-design-el="edu-school-block" data-design-label="Khối Học vấn">
-              <span class="edu-label">HỌC VẤN</span>
-              <span class="edu-value" id="edu-school">ĐẠI HỌC HOA SEN</span>
+              <span class="edu-label" data-design-el="edu-label-school" data-design-label="Nhãn HỌC VẤN">HỌC VẤN</span>
+              <span class="edu-value" id="edu-school" data-design-el="edu-school-val" data-design-label="Trường học" data-bind-edu="school">ĐẠI HỌC HOA SEN</span>
             </div>
             <div class="edu-cell" data-design-el="edu-major-block" data-design-label="Khối Chuyên ngành">
-              <span class="edu-label">CHUYÊN NGÀNH</span>
-              <span class="edu-value" id="edu-major">MARKETING</span>
+              <span class="edu-label" data-design-el="edu-label-major" data-design-label="Nhãn CHUYÊN NGÀNH">CHUYÊN NGÀNH</span>
+              <span class="edu-value" id="edu-major" data-design-el="edu-major-val" data-design-label="Chuyên ngành" data-bind-edu="major">MARKETING</span>
             </div>
             <div class="edu-cell" data-design-el="edu-period-block" data-design-label="Khối Thời gian học">
-              <span class="edu-label">THỜI GIAN</span>
-              <span class="edu-value" id="edu-period">2019 – 2022</span>
+              <span class="edu-label" data-design-el="edu-label-period" data-design-label="Nhãn THỜI GIAN">THỜI GIAN</span>
+              <span class="edu-value" id="edu-period" data-design-el="edu-period-val" data-design-label="Thời gian học" data-bind-edu="period">2019 – 2022</span>
             </div>
           </div>
         </div>
@@ -210,11 +223,11 @@
       <section class="section section-divider" id="skills" data-section-id="skills">
         <div class="container">
           <div class="skills-header">
-            <div class="tool-list" id="tool-list" aria-label="Phần mềm sử dụng" data-design-el="skills-tools" data-design-label="Thanh phần mềm"></div>
+            <div class="tool-list" id="tool-list" aria-label="Phần mềm sử dụng"></div>
             <h2 class="canva-display canva-gradient-rl skills-display" data-design-el="skills-heading" data-design-label="Tiêu đề SKILLS">SKILLS</h2>
           </div>
 
-          <div class="skills-grid" id="skills-grid" data-design-el="skills-grid" data-design-label="Khối Kỹ năng"></div>
+          <div class="skills-grid" id="skills-grid"></div>
         </div>
       </section>
 
@@ -257,22 +270,22 @@
 
             <div class="contact-grid">
               <div class="contact-item" data-design-el="contact-item-location" data-design-label="Khối Khu vực">
-                <span class="contact-label">KHU VỰC</span>
-                <span class="contact-value" id="contact-location">PHÚ NHUẬN, TP. HỒ CHÍ MINH</span>
+                <span class="contact-label" data-design-el="contact-label-location" data-design-label="Nhãn KHU VỰC">KHU VỰC</span>
+                <span class="contact-value" id="contact-location" data-design-el="contact-location-val" data-design-label="Địa chỉ khu vực" data-inline-field="location">PHÚ NHUẬN, TP. HỒ CHÍ MINH</span>
               </div>
 
               <div class="contact-item" data-design-el="contact-item-email" data-design-label="Khối Email">
-                <span class="contact-label">EMAIL</span>
+                <span class="contact-label" data-design-el="contact-label-email" data-design-label="Nhãn EMAIL">EMAIL</span>
                 <div class="contact-value-col">
-                  <a href="mailto:tramanh.marketing@gmail.com" class="contact-link" id="contact-email-link">TRAMANH.MARKETING@GMAIL.COM</a>
+                  <a href="mailto:tramanh.marketing@gmail.com" class="contact-link" id="contact-email-link" data-design-el="contact-email-val" data-design-label="Địa chỉ Email" data-inline-field="email">TRAMANH.MARKETING@GMAIL.COM</a>
                   <button type="button" class="copy-btn" id="copy-email-btn">SAO CHÉP</button>
                 </div>
               </div>
 
               <div class="contact-item" data-design-el="contact-item-phone" data-design-label="Khối Điện thoại">
-                <span class="contact-label">ĐIỆN THOẠI</span>
+                <span class="contact-label" data-design-el="contact-label-phone" data-design-label="Nhãn ĐIỆN THOẠI">ĐIỆN THOẠI</span>
                 <div class="contact-value-col">
-                  <a href="tel:0919377359" class="contact-link" id="contact-phone-link">0919 377 359</a>
+                  <a href="tel:0919377359" class="contact-link" id="contact-phone-link" data-design-el="contact-phone-val" data-design-label="Số điện thoại" data-inline-field="phone">0919 377 359</a>
                   <button type="button" class="copy-btn" id="copy-phone-btn">SAO CHÉP</button>
                 </div>
               </div>
@@ -466,16 +479,16 @@
           <div class="ed-info-card" style="margin-top: 14px;">
             <h3 class="ed-subhead">Ảnh chân dung &amp; Nền trang bìa Hero</h3>
             <label class="ed-range-field">
-              <div class="ed-range-top"><span>Kích cỡ ảnh chân dung</span><strong id="ds-portrait-scale-val">100%</strong></div>
-              <input type="range" id="ds-portrait-scale" min="50" max="135" step="2" value="100" />
+              <div class="ed-range-top"><span>Kích cỡ ảnh chân dung</span><strong id="ds-portrait-scale-val">86%</strong></div>
+              <input type="range" id="ds-portrait-scale" min="30" max="140" step="2" value="86" />
             </label>
             <label class="ed-range-field">
               <div class="ed-range-top"><span>Dịch ảnh chân dung Trái / Phải</span><strong id="ds-portrait-x-val">0px</strong></div>
-              <input type="range" id="ds-portrait-x" min="-300" max="300" step="5" value="0" />
+              <input type="range" id="ds-portrait-x" min="-350" max="350" step="5" value="0" />
             </label>
             <label class="ed-range-field">
               <div class="ed-range-top"><span>Dịch ảnh chân dung Lên / Xuống</span><strong id="ds-portrait-y-val">0px</strong></div>
-              <input type="range" id="ds-portrait-y" min="-160" max="160" step="4" value="0" />
+              <input type="range" id="ds-portrait-y" min="-200" max="200" step="4" value="0" />
             </label>
             <button type="button" class="copy-btn ed-full-btn" id="ds-toggle-portrait" style="margin-bottom: 12px;">
               ẨN ẢNH CHÂN DUNG
@@ -712,7 +725,7 @@
   <!-- Toast notification -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="data.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

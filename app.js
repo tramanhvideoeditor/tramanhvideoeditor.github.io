@@ -2,8 +2,8 @@
   const DEFAULT_DATA = window.PORTFOLIO_DATA;
   if (!DEFAULT_DATA) return;
 
-  const STORAGE_KEY = "tram_anh_portfolio_draft_v9";
-  const ASSET_VER = "10";
+  const STORAGE_KEY = "tram_anh_portfolio_draft_v11";
+  const ASSET_VER = "11";
   const MAX_HISTORY = 60;
 
   const DEFAULT_DESIGN = {
@@ -20,7 +20,7 @@
     heroHeightVh: 76,
     heroPosY: 50,
     heroZoom: 100,
-    portraitScale: 100,
+    portraitScale: 86,
     portraitX: 0,
     portraitY: 0,
     portraitHidden: false,
@@ -53,12 +53,16 @@
   // Undo / Redo history stack
   let undoStack = [];
   let redoStack = [];
+  let inlineBeforeSnap = null;
+  let inlineBeforeText = "";
 
   // DOM refs
   const header = document.getElementById("site-header");
   const mobileToggle = document.getElementById("mobile-menu-toggle");
   const mobileDrawer = document.getElementById("mobile-drawer");
   const sectionsFlow = document.getElementById("sections-flow");
+  const layerPickText = document.getElementById("layer-pick-text");
+  const layerPickPortrait = document.getElementById("layer-pick-portrait");
   const heroBgEl = document.getElementById("hero-bg-img");
   const heroPortfolioTextEl = document.getElementById("hero-portfolio-text");
   const heroPortraitEl = document.getElementById("hero-portrait-img");
@@ -108,10 +112,16 @@
   const stRedoBtn = document.getElementById("st-redo");
   const studioSelectedLabel = document.getElementById("studio-selected-label");
   const studioElControls = document.getElementById("studio-el-controls");
+  const stEditTextGroup = document.getElementById("st-edit-text-group");
+  const stEditTextBtn = document.getElementById("st-edit-text");
+  const stFontGroup = document.getElementById("st-font-group");
   const stFontSelect = document.getElementById("st-font-select");
+  const stSizeLbl = document.getElementById("st-size-lbl");
   const stSizeDec = document.getElementById("st-size-dec");
   const stSizeInput = document.getElementById("st-size-input");
   const stSizeInc = document.getElementById("st-size-inc");
+  const stAlignGroup = document.getElementById("st-align-group");
+  const stColorGroup = document.getElementById("st-color-group");
   const stColorInput = document.getElementById("st-color-input");
   const stXyReadout = document.getElementById("st-xy-readout");
   const stResetEl = document.getElementById("st-reset-el");
@@ -269,6 +279,14 @@
     );
   }
 
+  // ---------- Hero Layer Switcher ----------
+  function setHeroLayer(mode) {
+    const isPortrait = mode === "portrait";
+    document.body.classList.toggle("portrait-layer-active", isPortrait);
+    if (layerPickText) layerPickText.classList.toggle("active", !isPortrait);
+    if (layerPickPortrait) layerPickPortrait.classList.toggle("active", isPortrait);
+  }
+
   // ---------- Undo / Redo History ----------
   function captureSnapshot() {
     return JSON.stringify(state);
@@ -397,17 +415,33 @@
     } catch {}
   }
 
-  // ---------- Apply Visual Design ----------
+  // ---------- Editable Text Detection ----------
+  function isDataBoundText(el) {
+    if (!el) return false;
+    return Boolean(
+      el.getAttribute("data-inline-field") ||
+        el.getAttribute("data-bind-video") ||
+        el.getAttribute("data-bind-exp") !== null ||
+        el.getAttribute("data-bind-skill-title") !== null ||
+        el.getAttribute("data-bind-skill-item") !== null ||
+        el.getAttribute("data-bind-tool") !== null ||
+        el.getAttribute("data-bind-bio") !== null ||
+        el.getAttribute("data-bind-edu")
+    );
+  }
+
   function isEditableTextElement(el) {
     if (!el) return false;
-    if (el.getAttribute("data-inline-field")) return true;
+    if (el.getAttribute("data-design-kind") === "portrait") return false;
+    if (isDataBoundText(el)) return true;
     const tag = el.tagName;
-    if (["H1", "H2", "H3", "H4", "P", "A", "SPAN"].includes(tag)) {
+    if (["H1", "H2", "H3", "H4", "P", "A", "SPAN", "LI"].includes(tag)) {
       return el.children.length === 0;
     }
     return false;
   }
 
+  // ---------- Apply Visual Design ----------
   function applyDesign() {
     const d = state.design || DEFAULT_DESIGN;
     const root = document.documentElement.style;
@@ -425,7 +459,7 @@
     root.setProperty("--hero-height", `${Number(d.heroHeightVh || 76)}vh`);
     root.setProperty("--hero-pos-y", `${Number(d.heroPosY ?? 50)}%`);
     root.setProperty("--hero-zoom", String((Number(d.heroZoom || 100)) / 100));
-    root.setProperty("--portrait-scale", String((Number(d.portraitScale || 100)) / 100));
+    root.setProperty("--portrait-scale", String((Number(d.portraitScale ?? 86)) / 100));
     root.setProperty("--portrait-x", `${Number(d.portraitX || 0)}px`);
     root.setProperty("--portrait-y", `${Number(d.portraitY || 0)}px`);
     root.setProperty("--cols-wide", String(Number(d.colsWide || 2)));
@@ -450,9 +484,13 @@
       });
     }
 
-    // Apply per-element overrides (hidden, X/Y offset, fontFamily, fontSize, align, color, customText)
+    // Apply per-element overrides
     document.querySelectorAll("[data-design-el]").forEach((el) => {
       const id = el.getAttribute("data-design-el");
+      if (id === "hero-portrait") {
+        // Portrait uses dedicated CSS vars (--portrait-scale/x/y) & portraitHidden
+        return;
+      }
       const cfg = (d.elements && d.elements[id]) || {};
       el.classList.toggle("design-hidden", Boolean(cfg.hidden));
 
@@ -471,7 +509,7 @@
         el.classList.remove("design-custom-color");
       }
 
-      if (isEditableTextElement(el) && !el.getAttribute("data-inline-field")) {
+      if (isEditableTextElement(el) && !isDataBoundText(el)) {
         if (el.dataset.origHtml === undefined) {
           el.dataset.origHtml = el.innerHTML;
         }
@@ -503,8 +541,8 @@
     dsGradAngleVal.textContent = `${d.gradAngle}°`;
 
     if (dsPortraitScale) {
-      dsPortraitScale.value = String(d.portraitScale ?? 100);
-      dsPortraitScaleVal.textContent = `${d.portraitScale ?? 100}%`;
+      dsPortraitScale.value = String(d.portraitScale ?? 86);
+      dsPortraitScaleVal.textContent = `${d.portraitScale ?? 86}%`;
     }
     if (dsPortraitX) {
       dsPortraitX.value = String(d.portraitX ?? 0);
@@ -653,14 +691,30 @@
     });
   }
 
-  // ---------- Canva-Style Selection, Dragging, Deleting & Inline Editing (Delegated!) ----------
+  // ---------- Canva-Style Selection, Dragging, Resizing, Deleting & Inline Text Editing ----------
+  function startInlineEdit(el) {
+    if (!el || !isEditableTextElement(el)) return;
+    inlineBeforeSnap = captureSnapshot();
+    inlineBeforeText = el.textContent;
+    el.setAttribute("contenteditable", "true");
+    el.focus();
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch {}
+    showToast("Đang sửa chữ trực tiếp — gõ xong nhấn Enter hoặc click ra ngoài để lưu!");
+  }
+
   function selectDesignElement(id) {
     document.querySelectorAll("[data-design-el].design-selected").forEach((el) => {
       el.classList.remove("design-selected");
     });
     selectedElId = id;
     if (!id) {
-      studioSelectedLabel.textContent = "Click bất kỳ chữ/khối nào để chọn · Kéo hoặc bấm 🗑 Xoá";
+      studioSelectedLabel.textContent = "Click bất kỳ chữ/ảnh nào để sửa · Kéo hoặc bấm 🗑 Xoá";
       studioElControls.setAttribute("hidden", "");
       return;
     }
@@ -676,6 +730,34 @@
     const label = el.getAttribute("data-design-label") || id;
     studioSelectedLabel.textContent = label;
     studioElControls.removeAttribute("hidden");
+
+    const isPortrait = id === "hero-portrait";
+    const canEditText = isEditableTextElement(el);
+
+    if (stEditTextGroup) stEditTextGroup.style.display = canEditText ? "flex" : "none";
+    if (stFontGroup) stFontGroup.style.display = isPortrait ? "none" : "flex";
+    if (stAlignGroup) stAlignGroup.style.display = isPortrait ? "none" : "flex";
+    if (stColorGroup) stColorGroup.style.display = isPortrait ? "none" : "flex";
+
+    if (isPortrait) {
+      setHeroLayer("portrait");
+      if (stSizeLbl) stSizeLbl.textContent = "Cỡ ảnh %";
+      stSizeInput.min = "30";
+      stSizeInput.max = "140";
+      stSizeInput.step = "2";
+      stSizeInput.value = String(state.design.portraitScale ?? 86);
+      stXyReadout.textContent = `X:${Math.round(state.design.portraitX || 0)} Y:${Math.round(state.design.portraitY || 0)}`;
+      return;
+    }
+
+    if (id === "hero-portfolio-text") {
+      setHeroLayer("text");
+    }
+
+    if (stSizeLbl) stSizeLbl.textContent = "Cỡ";
+    stSizeInput.min = "10";
+    stSizeInput.max = "360";
+    stSizeInput.step = "2";
 
     ensureCustomFontOptions();
     const cfg = state.design.elements[id] || {};
@@ -694,7 +776,7 @@
   }
 
   function updateSelectedElement(patch, recordUndo = true) {
-    if (!selectedElId) return;
+    if (!selectedElId || selectedElId === "hero-portrait") return;
     if (recordUndo) pushHistory();
     if (!state.design.elements[selectedElId]) state.design.elements[selectedElId] = {};
     Object.assign(state.design.elements[selectedElId], patch);
@@ -711,14 +793,23 @@
     const label = (el && el.getAttribute("data-design-label")) || id;
     pushHistory();
 
-    // If deleting a video card directly on canvas, remove it from videos array
+    if (id === "hero-portrait") {
+      state.design.portraitHidden = true;
+      selectDesignElement(null);
+      saveDraft();
+      applyDesign();
+      syncDesignControls();
+      showToast("Đã xoá ảnh chân dung — bấm ↶ Quay lại (Ctrl+Z) để khôi phục!");
+      return;
+    }
+
     if (el && el.hasAttribute("data-video-id")) {
       const vidId = el.getAttribute("data-video-id");
       state.videos = state.videos.filter((v) => v.id !== vidId);
       selectDesignElement(null);
       saveDraft();
       renderAll();
-      showToast(`Đã xoá "${label}" — bấm ↶ Quay lại (Ctrl+Z) nếu muốn hoàn tác!`);
+      showToast(`Đã xoá "${label}" — bấm ↶ Quay lại (Ctrl+Z) để khôi phục!`);
       return;
     }
 
@@ -732,6 +823,90 @@
     showToast(`Đã xoá "${label}" — bấm ↶ Quay lại (Ctrl+Z) để khôi phục!`);
   }
 
+  function commitInlineEdit(el) {
+    if (!el || !el.getAttribute || el.getAttribute("contenteditable") !== "true") return;
+    el.removeAttribute("contenteditable");
+    const id = el.getAttribute("data-design-el");
+    const val = el.textContent.trim();
+
+    if (!val) {
+      el.textContent = inlineBeforeText;
+      inlineBeforeSnap = null;
+      return;
+    }
+
+    if (val === inlineBeforeText.trim()) {
+      inlineBeforeSnap = null;
+      return;
+    }
+
+    if (inlineBeforeSnap) pushHistory(inlineBeforeSnap);
+    inlineBeforeSnap = null;
+
+    const inlineField = el.getAttribute("data-inline-field");
+    const bindVideo = el.getAttribute("data-bind-video");
+    const bindExp = el.getAttribute("data-bind-exp");
+    const bindSkillTitle = el.getAttribute("data-bind-skill-title");
+    const bindSkillItem = el.getAttribute("data-bind-skill-item");
+    const bindTool = el.getAttribute("data-bind-tool");
+    const bindBio = el.getAttribute("data-bind-bio");
+    const bindEdu = el.getAttribute("data-bind-edu");
+    const bindField = el.getAttribute("data-bind-field");
+
+    if (bindVideo && bindField) {
+      const vid = state.videos.find((v) => v.id === bindVideo);
+      if (vid) {
+        vid[bindField] = val;
+        renderEditorVideoList();
+      }
+    } else if (bindExp !== null && bindField) {
+      const exp = state.profile.experience[Number(bindExp)];
+      if (exp) exp[bindField] = val;
+    } else if (bindSkillTitle !== null) {
+      const grp = state.profile.skills[Number(bindSkillTitle)];
+      if (grp) grp.title = val;
+    } else if (bindSkillItem !== null) {
+      const [gi, ii] = bindSkillItem.split(":").map(Number);
+      if (state.profile.skills[gi] && state.profile.skills[gi].items[ii] !== undefined) {
+        state.profile.skills[gi].items[ii] = val;
+      }
+      syncEditorFields();
+    } else if (bindTool !== null) {
+      const ti = Number(bindTool);
+      if (state.profile.tools[ti] !== undefined) {
+        state.profile.tools[ti] = val;
+      }
+      syncEditorFields();
+    } else if (bindBio !== null) {
+      const bi = Number(bindBio);
+      if (state.profile.bioParagraphs[bi] !== undefined) {
+        state.profile.bioParagraphs[bi] = val;
+        el.innerHTML = formatBioHtml(val);
+      }
+      syncEditorFields();
+    } else if (bindEdu) {
+      state.profile.education[bindEdu] = val;
+      syncEditorFields();
+    } else if (inlineField) {
+      state.profile[inlineField] = val;
+      if (inlineField === "phone") {
+        state.profile.phoneRaw = val.replace(/\s+/g, "");
+        if (contactPhoneLink) contactPhoneLink.href = `tel:${state.profile.phoneRaw}`;
+      }
+      if (inlineField === "email") {
+        if (contactEmailLink) contactEmailLink.href = `mailto:${val}`;
+        if (contactEmailCta) contactEmailCta.href = `mailto:${val}?subject=${encodeURIComponent("Liên hệ hợp tác Video Editor")}`;
+      }
+      syncEditorFields();
+    } else if (id) {
+      if (!state.design.elements[id]) state.design.elements[id] = {};
+      state.design.elements[id].customText = val;
+    }
+
+    saveDraft();
+    showToast("Đã lưu nội dung chữ mới!");
+  }
+
   function initCanvaCanvasInteractions() {
     let dragEl = null;
     let dragId = null;
@@ -741,13 +916,16 @@
     let startY = 0;
     let origX = 0;
     let origY = 0;
-    let inlineBeforeSnap = null;
-    let inlineBeforeText = "";
 
     document.addEventListener("pointerdown", (e) => {
       if (!isDesignMode) return;
       if (e.button !== 0) return;
-      if (e.target.closest("#studio-bar") || e.target.closest("#editor-modal") || e.target.closest("#video-lightbox")) {
+      if (
+        e.target.closest("#studio-bar") ||
+        e.target.closest("#editor-modal") ||
+        e.target.closest("#video-lightbox") ||
+        e.target.closest("#hero-layer-bar")
+      ) {
         return;
       }
       const el = e.target.closest("[data-design-el]");
@@ -763,9 +941,14 @@
       dragSnap = captureSnapshot();
       startX = e.clientX;
       startY = e.clientY;
-      const cfg = state.design.elements[id] || {};
-      origX = Number(cfg.x || 0);
-      origY = Number(cfg.y || 0);
+      if (id === "hero-portrait") {
+        origX = Number(state.design.portraitX || 0);
+        origY = Number(state.design.portraitY || 0);
+      } else {
+        const cfg = state.design.elements[id] || {};
+        origX = Number(cfg.x || 0);
+        origY = Number(cfg.y || 0);
+      }
       el.classList.add("design-dragging");
       try { el.setPointerCapture(e.pointerId); } catch {}
     });
@@ -774,14 +957,29 @@
       if (!dragEl || !dragId) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
       if (!dragMoved) return;
       const nx = Math.round(origX + dx);
       const ny = Math.round(origY + dy);
-      if (!state.design.elements[dragId]) state.design.elements[dragId] = {};
-      state.design.elements[dragId].x = nx;
-      state.design.elements[dragId].y = ny;
-      dragEl.style.transform = `translate(${nx}px, ${ny}px)`;
+      if (dragId === "hero-portrait") {
+        state.design.portraitX = nx;
+        state.design.portraitY = ny;
+        document.documentElement.style.setProperty("--portrait-x", `${nx}px`);
+        document.documentElement.style.setProperty("--portrait-y", `${ny}px`);
+        if (dsPortraitX) {
+          dsPortraitX.value = String(Math.max(-350, Math.min(350, nx)));
+          dsPortraitXVal.textContent = `${nx}px`;
+        }
+        if (dsPortraitY) {
+          dsPortraitY.value = String(Math.max(-200, Math.min(200, ny)));
+          dsPortraitYVal.textContent = `${ny}px`;
+        }
+      } else {
+        if (!state.design.elements[dragId]) state.design.elements[dragId] = {};
+        state.design.elements[dragId].x = nx;
+        state.design.elements[dragId].y = ny;
+        dragEl.style.transform = `translate(${nx}px, ${ny}px)`;
+      }
       stXyReadout.textContent = `X:${nx} Y:${ny}`;
     });
 
@@ -802,12 +1000,18 @@
     document.addEventListener("pointerup", finishDrag);
     document.addEventListener("pointercancel", finishDrag);
 
-    // Prevent links/buttons inside [data-design-el] from firing navigation/lightbox during Design Mode
+    // Intercept clicks in Design Mode so links/video lightboxes don't fire while selecting
     document.addEventListener(
       "click",
       (e) => {
         if (!isDesignMode) return;
-        if (e.target.closest("#studio-bar") || e.target.closest("#editor-modal")) return;
+        if (
+          e.target.closest("#studio-bar") ||
+          e.target.closest("#editor-modal") ||
+          e.target.closest("#hero-layer-bar")
+        ) {
+          return;
+        }
         const el = e.target.closest("[data-design-el]");
         if (el) {
           if (el.getAttribute("contenteditable") !== "true") {
@@ -822,49 +1026,43 @@
       true
     );
 
-    // Double-click inline text editing on ANY text/link/heading/PORTFOLIO/header item
+    // Double-click ANY text element to edit inline immediately
     document.addEventListener("dblclick", (e) => {
       if (!isDesignMode) return;
-      if (e.target.closest("#studio-bar") || e.target.closest("#editor-modal")) return;
+      if (
+        e.target.closest("#studio-bar") ||
+        e.target.closest("#editor-modal") ||
+        e.target.closest("#hero-layer-bar")
+      ) {
+        return;
+      }
       const el = e.target.closest("[data-design-el]");
       if (!el || !isEditableTextElement(el)) return;
       e.preventDefault();
       e.stopPropagation();
-      inlineBeforeSnap = captureSnapshot();
-      inlineBeforeText = el.textContent;
-      el.setAttribute("contenteditable", "true");
-      el.focus();
-      showToast("Đang gõ sửa chữ trực tiếp — nhấn ra ngoài để lưu.");
+      selectDesignElement(el.getAttribute("data-design-el"));
+      startInlineEdit(el);
     });
 
     document.addEventListener("focusout", (e) => {
-      const el = e.target;
-      if (!el || !el.getAttribute || el.getAttribute("contenteditable") !== "true") return;
-      el.removeAttribute("contenteditable");
-      const id = el.getAttribute("data-design-el");
-      const inlineField = el.getAttribute("data-inline-field");
-      const val = el.textContent.trim();
-      if (val && val !== inlineBeforeText.trim()) {
-        if (inlineBeforeSnap) pushHistory(inlineBeforeSnap);
-        if (inlineField) {
-          state.profile[inlineField] = val;
-          syncEditorFields();
-        } else if (id) {
-          if (!state.design.elements[id]) state.design.elements[id] = {};
-          state.design.elements[id].customText = val;
+      commitInlineEdit(e.target);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const active = document.activeElement;
+      if (active && active.getAttribute && active.getAttribute("contenteditable") === "true") {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          active.blur();
         }
-        saveDraft();
-      } else if (!val) {
-        // Restore text if emptied accidentally (use Delete button to delete)
-        el.textContent = inlineBeforeText;
       }
-      inlineBeforeSnap = null;
     });
   }
 
   function enterDesignMode(openDrawer = true) {
     isDesignMode = true;
     document.body.classList.add("design-mode");
+    setHeroLayer("text");
     studioBar.removeAttribute("hidden");
     syncDesignControls();
     syncEditorFields();
@@ -876,6 +1074,7 @@
   function exitDesignMode() {
     isDesignMode = false;
     selectDesignElement(null);
+    setHeroLayer("text");
     document.body.classList.remove("design-mode");
     studioBar.setAttribute("hidden", "");
     editorModal.setAttribute("hidden", "");
@@ -998,7 +1197,7 @@
     }
   }
 
-  // ---------- Renderers ----------
+  // ---------- Renderers (Every Text Node Individually Editable & Deletable!) ----------
   function renderProfile() {
     const p = state.profile;
     if (heroBgEl && p.heroBg) {
@@ -1021,7 +1220,10 @@
     if (bioGreetingEl) bioGreetingEl.textContent = p.bioGreeting;
     if (bioParagraphsEl) {
       bioParagraphsEl.innerHTML = p.bioParagraphs
-        .map((para) => `<p>${formatBioHtml(para)}</p>`)
+        .map(
+          (para, idx) =>
+            `<p data-design-el="bio-para-${idx}" data-design-label="Đoạn Giới thiệu ${idx + 1}" data-bind-bio="${idx}">${formatBioHtml(para)}</p>`
+        )
         .join("");
     }
 
@@ -1031,9 +1233,12 @@
 
     if (toolListEl) {
       toolListEl.innerHTML = "";
-      p.tools.forEach((tool) => {
+      p.tools.forEach((tool, idx) => {
         const span = document.createElement("span");
         span.className = "tool-chip";
+        span.setAttribute("data-design-el", `tool-chip-${idx}`);
+        span.setAttribute("data-design-label", `Phần mềm: ${tool}`);
+        span.setAttribute("data-bind-tool", String(idx));
         span.textContent = tool;
         toolListEl.appendChild(span);
       });
@@ -1045,11 +1250,16 @@
         const panel = document.createElement("article");
         panel.className = "skill-panel";
         panel.setAttribute("data-design-el", `skill-panel-${idx}`);
-        panel.setAttribute("data-design-label", `Khối Kỹ năng: ${group.title}`);
+        panel.setAttribute("data-design-label", `Khối Kỹ năng ${idx + 1}`);
         panel.innerHTML = `
-          <h3 class="skill-panel-title">${escapeHtml(group.title)}</h3>
+          <h3 class="skill-panel-title" data-design-el="skill-title-${idx}" data-design-label="Tiêu đề Kỹ năng ${idx + 1}" data-bind-skill-title="${idx}">${escapeHtml(group.title)}</h3>
           <ul class="skill-list">
-            ${group.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            ${group.items
+              .map(
+                (item, iIdx) =>
+                  `<li data-design-el="skill-item-${idx}-${iIdx}" data-design-label="Kỹ năng ${idx + 1}.${iIdx + 1}" data-bind-skill-item="${idx}:${iIdx}">${escapeHtml(item)}</li>`
+              )
+              .join("")}
           </ul>
         `;
         skillsGridEl.appendChild(panel);
@@ -1062,16 +1272,16 @@
         const card = document.createElement("article");
         card.className = "exp-card";
         card.setAttribute("data-design-el", `exp-card-${idx}`);
-        card.setAttribute("data-design-label", `Kinh nghiệm: ${exp.company}`);
+        card.setAttribute("data-design-label", `Thẻ Kinh nghiệm: ${exp.company}`);
         card.innerHTML = `
           <div class="exp-thumb-wrap">
             <img src="${escapeHtml(exp.image)}" alt="${escapeHtml(exp.company)}" class="exp-thumb" />
           </div>
           <div class="exp-body">
-            <h3 class="exp-company">${escapeHtml(exp.company)}</h3>
-            <p class="exp-role">${escapeHtml(exp.role)}</p>
-            <span class="exp-period">${escapeHtml(exp.period)} · ${escapeHtml(exp.type)}</span>
-            <p class="exp-summary">${escapeHtml(exp.summary)}</p>
+            <h3 class="exp-company" data-design-el="exp-company-${idx}" data-design-label="Công ty: ${escapeHtml(exp.company)}" data-bind-exp="${idx}" data-bind-field="company">${escapeHtml(exp.company)}</h3>
+            <p class="exp-role" data-design-el="exp-role-${idx}" data-design-label="Vị trí (${escapeHtml(exp.company)})" data-bind-exp="${idx}" data-bind-field="role">${escapeHtml(exp.role)}</p>
+            <span class="exp-period" data-design-el="exp-period-${idx}" data-design-label="Thời gian (${escapeHtml(exp.company)})" data-bind-exp="${idx}" data-bind-field="period">${escapeHtml(exp.period)}${exp.type ? ` · ${escapeHtml(exp.type)}` : ""}</span>
+            <p class="exp-summary" data-design-el="exp-summary-${idx}" data-design-label="Mô tả (${escapeHtml(exp.company)})" data-bind-exp="${idx}" data-bind-field="summary">${escapeHtml(exp.summary)}</p>
           </div>
         `;
         expGridEl.appendChild(card);
@@ -1120,12 +1330,14 @@
     const isWide = video.aspect === "16:9";
     const thumbUrl = `https://lh3.googleusercontent.com/d/${video.driveId}=w720`;
 
-    const card = document.createElement("button");
-    card.type = "button";
+    // Use <article> so every inner text field (client, title, description, role) is independently selectable & inline-editable!
+    const card = document.createElement("article");
     card.className = "video-card";
     card.id = `video-${video.id}`;
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
     card.setAttribute("data-design-el", `video-card-${video.id}`);
-    card.setAttribute("data-design-label", `Video: ${video.title}`);
+    card.setAttribute("data-design-label", `Thẻ Video: ${video.title}`);
     card.setAttribute("data-video-id", video.id);
     card.setAttribute("aria-label", `Phát video ${video.title} — ${video.client}`);
 
@@ -1145,10 +1357,10 @@
         </span>
       </div>
       <div class="video-card-body">
-        <span class="video-client">${escapeHtml(video.client)}</span>
-        <h4 class="video-title">${escapeHtml(video.title)}</h4>
-        <p class="video-desc">${escapeHtml(video.description)}</p>
-        <span class="video-role">${escapeHtml(video.role)}</span>
+        <span class="video-client" data-design-el="vid-client-${escapeHtml(video.id)}" data-design-label="Khách hàng (${escapeHtml(video.title)})" data-bind-video="${escapeHtml(video.id)}" data-bind-field="client">${escapeHtml(video.client)}</span>
+        <h4 class="video-title" data-design-el="vid-title-${escapeHtml(video.id)}" data-design-label="Tên video (${escapeHtml(video.title)})" data-bind-video="${escapeHtml(video.id)}" data-bind-field="title">${escapeHtml(video.title)}</h4>
+        <p class="video-desc" data-design-el="vid-desc-${escapeHtml(video.id)}" data-design-label="Mô tả (${escapeHtml(video.title)})" data-bind-video="${escapeHtml(video.id)}" data-bind-field="description">${escapeHtml(video.description)}</p>
+        <span class="video-role" data-design-el="vid-role-${escapeHtml(video.id)}" data-design-label="Vai trò (${escapeHtml(video.title)})" data-bind-video="${escapeHtml(video.id)}" data-bind-field="role">${escapeHtml(video.role)}</span>
       </div>
     `;
 
@@ -1160,6 +1372,13 @@
     card.addEventListener("click", () => {
       if (isDesignMode) return;
       openLightbox(playlistIndex);
+    });
+    card.addEventListener("keydown", (e) => {
+      if (isDesignMode) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openLightbox(playlistIndex);
+      }
     });
     return card;
   }
@@ -1334,7 +1553,7 @@
     return `window.PORTFOLIO_DATA = ${JSON.stringify(state, null, 2)};\n`;
   }
 
-  // ---------- Bind Global Design Controls (with clean single-step Undo!) ----------
+  // ---------- Bind Global Design Controls ----------
   function bindDesignControl(el, key, isNumber = false, valEl = null, suffix = "") {
     if (!el) return;
     let gestureSnap = null;
@@ -1367,6 +1586,12 @@
         state.design[key] = isNumber ? Number(el.value) : el.value;
       }
       if (valEl) valEl.textContent = `${state.design[key]}${suffix}`;
+      if (selectedElId === "hero-portrait" && key === "portraitScale") {
+        stSizeInput.value = String(state.design.portraitScale);
+      }
+      if (selectedElId === "hero-portrait" && (key === "portraitX" || key === "portraitY")) {
+        stXyReadout.textContent = `X:${state.design.portraitX || 0} Y:${state.design.portraitY || 0}`;
+      }
       saveDraft();
       applyDesign();
     });
@@ -1390,6 +1615,23 @@
   bindDesignControl(dsHeroZoom, "heroZoom", true, dsHeroZoomVal, "%");
   bindDesignControl(dsColsWide, "colsWide", true);
   bindDesignControl(dsColsReel, "colsReel", true);
+
+  if (layerPickText) {
+    layerPickText.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setHeroLayer("text");
+      selectDesignElement("hero-portfolio-text");
+    });
+  }
+
+  if (layerPickPortrait) {
+    layerPickPortrait.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setHeroLayer("portrait");
+      selectDesignElement("hero-portrait");
+      showToast("Đã chọn Ảnh chân dung — kéo để di chuyển hoặc bấm − / + trên thanh công cụ để thu nhỏ / phóng to!");
+    });
+  }
 
   if (dsTogglePortrait) {
     dsTogglePortrait.addEventListener("click", () => {
@@ -1420,21 +1662,32 @@
   dsResetPositions.addEventListener("click", () => {
     pushHistory();
     state.design.elements = {};
+    state.design.portraitScale = DEFAULT_DESIGN.portraitScale;
+    state.design.portraitX = 0;
+    state.design.portraitY = 0;
     state.design.portraitHidden = false;
     state.design.hiddenSections = [];
     saveDraft();
     applyDesign();
     syncDesignControls();
     if (selectedElId) selectDesignElement(selectedElId);
-    showToast("Đã đặt lại toàn bộ vị trí, kiểu chữ và mục đã ẩn về mặc định.");
+    showToast("Đã đặt lại toàn bộ vị trí, cỡ ảnh và kiểu chữ về mặc định.");
   });
 
   // ---------- Floating Canva Toolbar Actions ----------
   if (stUndoBtn) stUndoBtn.addEventListener("click", performUndo);
   if (stRedoBtn) stRedoBtn.addEventListener("click", performRedo);
 
+  if (stEditTextBtn) {
+    stEditTextBtn.addEventListener("click", () => {
+      if (!selectedElId) return;
+      const el = document.querySelector(`[data-design-el="${cssEscape(selectedElId)}"]`);
+      if (el) startInlineEdit(el);
+    });
+  }
+
   stFontSelect.addEventListener("change", () => {
-    if (!selectedElId) return;
+    if (!selectedElId || selectedElId === "hero-portrait") return;
     let fontVal = stFontSelect.value;
     if (fontVal === "__custom__") {
       const prev = (state.design.elements[selectedElId] && state.design.elements[selectedElId].fontFamily) || "";
@@ -1446,10 +1699,30 @@
 
   stSizeInput.addEventListener("change", () => {
     const v = Number(stSizeInput.value);
+    if (selectedElId === "hero-portrait") {
+      const clamped = Math.max(30, Math.min(140, v || 86));
+      pushHistory();
+      state.design.portraitScale = clamped;
+      stSizeInput.value = String(clamped);
+      saveDraft();
+      applyDesign();
+      syncDesignControls();
+      return;
+    }
     if (v >= 10 && v <= 360) updateSelectedElement({ fontSize: v });
   });
 
   stSizeDec.addEventListener("click", () => {
+    if (selectedElId === "hero-portrait") {
+      const v = Math.max(30, (Number(state.design.portraitScale ?? 86)) - 4);
+      pushHistory();
+      state.design.portraitScale = v;
+      stSizeInput.value = String(v);
+      saveDraft();
+      applyDesign();
+      syncDesignControls();
+      return;
+    }
     const step = Number(stSizeInput.value) > 70 ? 6 : 2;
     const v = Math.max(10, (Number(stSizeInput.value) || 20) - step);
     stSizeInput.value = String(v);
@@ -1457,6 +1730,16 @@
   });
 
   stSizeInc.addEventListener("click", () => {
+    if (selectedElId === "hero-portrait") {
+      const v = Math.min(140, (Number(state.design.portraitScale ?? 86)) + 4);
+      pushHistory();
+      state.design.portraitScale = v;
+      stSizeInput.value = String(v);
+      saveDraft();
+      applyDesign();
+      syncDesignControls();
+      return;
+    }
     const step = Number(stSizeInput.value) >= 70 ? 6 : 2;
     const v = Math.min(360, (Number(stSizeInput.value) || 20) + step);
     stSizeInput.value = String(v);
@@ -1491,6 +1774,18 @@
   stResetEl.addEventListener("click", () => {
     if (!selectedElId) return;
     pushHistory();
+    if (selectedElId === "hero-portrait") {
+      state.design.portraitScale = DEFAULT_DESIGN.portraitScale;
+      state.design.portraitX = 0;
+      state.design.portraitY = 0;
+      state.design.portraitHidden = false;
+      saveDraft();
+      applyDesign();
+      syncDesignControls();
+      selectDesignElement("hero-portrait");
+      showToast("Đã đặt lại ảnh chân dung về vị trí & kích thước gốc.");
+      return;
+    }
     delete state.design.elements[selectedElId];
     saveDraft();
     applyDesign();
@@ -1560,7 +1855,7 @@
   openEditorBtn.addEventListener("click", () => enterDesignMode(true));
   closeEditorBtn.addEventListener("click", () => {
     editorModal.setAttribute("hidden", "");
-    showToast("Đã thu gọn bảng — bạn có thể kéo thả, đổi font hoặc xoá trực tiếp trên trang!");
+    showToast("Đã thu gọn bảng — click trực tiếp bất kỳ chữ hoặc ảnh nào để sửa, thu nhỏ hoặc xoá!");
   });
 
   document.querySelectorAll(".ed-tab").forEach((tab) => {
@@ -1661,7 +1956,7 @@
     showToast("Đã khôi phục toàn bộ thiết kế & nội dung mặc định.");
   });
 
-  // ---------- Keyboard Shortcuts (Lightbox + Undo/Redo + Delete + Arrow Nudge) ----------
+  // ---------- Keyboard Shortcuts ----------
   document.addEventListener("keydown", (e) => {
     if (!lightboxEl.hasAttribute("hidden")) {
       if (e.key === "Escape") closeLightbox();
@@ -1690,7 +1985,6 @@
 
     if (isTyping) return;
 
-    // Undo / Redo (Ctrl+Z / Cmd+Z, Ctrl+Y / Cmd+Shift+Z)
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
       e.preventDefault();
       performUndo();
@@ -1705,17 +1999,27 @@
       return;
     }
 
-    // Delete selected element with Delete / Backspace
     if ((e.key === "Delete" || e.key === "Backspace") && selectedElId) {
       e.preventDefault();
       deleteSelectedElement();
       return;
     }
 
-    // Precision arrow-key nudging (1px, or 10px with Shift) like Photoshop/Canva
     if (selectedElId && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
       const step = e.shiftKey ? 10 : 1;
+      if (selectedElId === "hero-portrait") {
+        pushHistory();
+        if (e.key === "ArrowLeft") state.design.portraitX = (state.design.portraitX || 0) - step;
+        if (e.key === "ArrowRight") state.design.portraitX = (state.design.portraitX || 0) + step;
+        if (e.key === "ArrowUp") state.design.portraitY = (state.design.portraitY || 0) - step;
+        if (e.key === "ArrowDown") state.design.portraitY = (state.design.portraitY || 0) + step;
+        saveDraft();
+        applyDesign();
+        syncDesignControls();
+        stXyReadout.textContent = `X:${state.design.portraitX || 0} Y:${state.design.portraitY || 0}`;
+        return;
+      }
       const cfg = state.design.elements[selectedElId] || {};
       let nx = Number(cfg.x || 0);
       let ny = Number(cfg.y || 0);
