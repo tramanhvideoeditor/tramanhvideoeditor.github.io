@@ -2,7 +2,7 @@
   const DEFAULT_DATA = window.PORTFOLIO_DATA;
   if (!DEFAULT_DATA) return;
 
-  const STORAGE_KEY = "tram_anh_portfolio_draft_v12";
+  const STORAGE_KEY = "tram_anh_portfolio_draft_v16";
   const ASSET_VER = "14";
   const MAX_HISTORY = 60;
 
