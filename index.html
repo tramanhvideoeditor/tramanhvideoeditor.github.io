@@ -8,8 +8,8 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050507'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='28' fill='%235ce1e6'%3ETA%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&family=Phudu:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Antonio:wght@600;700&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&family=League+Gothic&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&family=Phudu:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <!-- Canva-Style Floating Design Toolbar (Visible ONLY in ?edit=1 / Design Mode) -->
@@ -32,7 +32,9 @@
             <option value="">Font mặc định</option>
             <option value="Phudu">Phudu</option>
             <option value="Inter">Inter</option>
-            <option value="Anton">Anton (Canva)</option>
+            <option value="League Gothic">League Gothic (Canva)</option>
+            <option value="Antonio">Antonio</option>
+            <option value="Anton">Anton</option>
             <option value="Montserrat">Montserrat</option>
             <option value="Barlow Condensed">Barlow Condensed</option>
             <option value="Oswald">Oswald</option>
@@ -134,7 +136,7 @@
   </header>
 
   <main id="top">
-    <!-- 3-Layer Editable Hero: Pinterest Blurred BG + Live Editable PORTFOLIO Text + HD Transparent Portrait PNG -->
+    <!-- 3-Layer Editable Hero: Pinterest Blurred BG + Canva 3D Perspective PORTFOLIO Text + Rim-Lit HD Portrait -->
     <section class="hero" aria-label="Trang bìa Portfolio">
       <div class="hero-banner-stage">
         <!-- Quick Layer Switcher visible ONLY in Design Mode so user can click/resize either Portrait OR PORTFOLIO text effortlessly -->
@@ -145,7 +147,7 @@
 
         <img
           id="hero-bg-img"
-          src="assets/hero-bg.jpg?v=11"
+          src="assets/hero-bg.jpg?v=12"
           alt=""
           class="hero-bg-img"
           fetchpriority="high"
@@ -153,15 +155,17 @@
 
         <div
           id="hero-portfolio-text"
-          class="hero-portfolio-text canva-gradient-lr"
+          class="hero-portfolio-text"
           data-design-el="hero-portfolio-text"
           data-design-label="Chữ PORTFOLIO"
           data-inline-field="heroPortfolioText"
-        >PORTFOLIO</div>
+        ><span class="hero-portfolio-3d"><span class="pt-char pt-blue">P</span><span class="pt-char pt-cyan">O</span><span class="pt-char pt-blue">R</span><span class="pt-char pt-cyan">T</span><span class="pt-char pt-blue">F</span><span class="pt-char pt-blue">O</span><span class="pt-char pt-cyan">L</span><span class="pt-char pt-cyan">I</span><span class="pt-char pt-cyan">O</span></span></div>
+
+        <div id="hero-portrait-shadow" class="hero-portrait-shadow" aria-hidden="true"></div>
 
         <img
           id="hero-portrait-img"
-          src="assets/hero-portrait.png?v=11"
+          src="assets/hero-portrait.png?v=12"
           alt="Nguyễn Trâm Anh — Video Editor &amp; Content Creator"
           class="hero-portrait-cutout"
           data-design-el="hero-portrait"
@@ -413,6 +417,8 @@
                   <option value="Montserrat">Montserrat (Canva)</option>
                   <option value="Phudu">Phudu</option>
                   <option value="Inter">Inter</option>
+                  <option value="League Gothic">League Gothic (Canva)</option>
+                  <option value="Antonio">Antonio</option>
                   <option value="Anton">Anton (Đậm cao)</option>
                   <option value="Barlow Condensed">Barlow Condensed</option>
                   <option value="Oswald">Oswald</option>
@@ -479,8 +485,8 @@
           <div class="ed-info-card" style="margin-top: 14px;">
             <h3 class="ed-subhead">Ảnh chân dung &amp; Nền trang bìa Hero</h3>
             <label class="ed-range-field">
-              <div class="ed-range-top"><span>Kích cỡ ảnh chân dung</span><strong id="ds-portrait-scale-val">86%</strong></div>
-              <input type="range" id="ds-portrait-scale" min="30" max="140" step="2" value="86" />
+              <div class="ed-range-top"><span>Kích cỡ ảnh chân dung</span><strong id="ds-portrait-scale-val">96%</strong></div>
+              <input type="range" id="ds-portrait-scale" min="30" max="140" step="2" value="96" />
             </label>
             <label class="ed-range-field">
               <div class="ed-range-top"><span>Dịch ảnh chân dung Trái / Phải</span><strong id="ds-portrait-x-val">0px</strong></div>
@@ -668,25 +674,65 @@
           <div id="ed-video-list" class="ed-video-list"></div>
         </div>
 
-        <!-- Tab 4: Save Permanently to Web -->
+        <!-- Tab 4: 1-Click Auto-Save Directly to Live Website -->
         <div class="ed-panel" id="ed-panel-sync" hidden>
           <div class="ed-info-card">
-            <h3 class="ed-subhead">Lưu vĩnh viễn mọi vị trí, cỡ chữ &amp; nội dung lên Web thật</h3>
-            <p class="ed-note">
-              Sau khi kéo chỉnh xong ở chế độ thiết kế, chỉ cần làm đúng 2 bước dưới đây — web thật <strong>tramanhmarketing-cpu.github.io</strong> sẽ cập nhật toàn bộ vị trí, cỡ chữ, màu sắc mới sau ~30 giây:
-            </p>
-            <div class="ed-btn-stack">
-              <button type="button" class="pill-btn pill-primary ed-full-btn" id="ed-copy-js-btn">
-                1. SAO CHÉP MÃ DATA.JS MỚI
+            <h3 class="ed-subhead">Lưu thẳng lên Web thật chỉ với 1 nút bấm</h3>
+            <div class="ed-status-pill" id="gh-token-status">Chưa kết nối tự động lưu</div>
+
+            <div id="gh-connected-box" hidden>
+              <p class="ed-note">
+                Trình duyệt này đã kết nối sẵn với GitHub của bạn! Từ giờ chỉ cần bấm <strong>Lưu Web</strong> trên thanh công cụ — mọi thay đổi sẽ <strong>tự động lưu thẳng lên web thật</strong> sau ~20–30 giây.
+              </p>
+              <div class="ed-btn-stack">
+                <button type="button" class="pill-btn pill-primary ed-full-btn" id="ed-publish-now-btn">
+                  LƯU TRỰC TIẾP LÊN WEB NGAY
+                </button>
+                <button type="button" class="copy-btn ed-full-btn" id="ed-disconnect-gh-btn">
+                  ĐỔI / NGẮT KẾT NỐI MÃ GITHUB
+                </button>
+              </div>
+            </div>
+
+            <div id="gh-setup-box">
+              <p class="ed-note">
+                Để bấm nút <strong>Lưu Web</strong> là tự lưu vĩnh viễn ngay (không cần copy-paste mỗi lần), bạn chỉ cần kết nối GitHub <strong>đúng 1 lần duy nhất</strong> trên trình duyệt này:
+              </p>
+              <div class="ed-btn-stack" style="margin-bottom: 10px;">
+                <a
+                  href="https://github.com/settings/tokens/new?description=Portfolio%20Tram%20Anh%20Auto-Save&scopes=repo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="pill-btn pill-outline ed-full-btn"
+                >
+                  1. LẤY MÃ KẾT NỐI GITHUB (BẤM GENERATE TOKEN) ↗
+                </a>
+              </div>
+              <label class="ed-field">
+                <span>2. Dán mã vừa tạo vào đây (chỉ lưu riêng trên máy bạn)</span>
+                <input type="password" id="gh-token-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+              </label>
+              <button type="button" class="pill-btn pill-primary ed-full-btn" id="ed-connect-save-btn">
+                KẾT NỐI &amp; TỰ LƯU LÊN WEB NGAY
+              </button>
+            </div>
+          </div>
+
+          <details class="ed-details" style="margin-top: 12px;">
+            <summary>Hoặc lưu thủ công / Khôi phục bản gốc</summary>
+            <div class="ed-btn-stack" style="margin-top: 10px;">
+              <button type="button" class="copy-btn ed-full-btn" id="ed-copy-js-btn">
+                SAO CHÉP MÃ DATA.JS THỦ CÔNG
               </button>
               <a
                 id="ed-github-btn"
                 href="https://github.com/tramanhmarketing-cpu/tramanhmarketing-cpu.github.io/edit/main/data.js"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="pill-btn pill-outline ed-full-btn"
+                class="copy-btn ed-full-btn"
+                style="text-align: center;"
               >
-                2. MỞ GITHUB → DÁN ĐÈ → COMMIT ↗
+                MỞ FILE DATA.JS TRÊN GITHUB ↗
               </a>
               <button type="button" class="copy-btn ed-full-btn" id="ed-export-js-btn">
                 TẢI FILE DATA.JS VỀ MÁY
@@ -695,20 +741,18 @@
                 KHÔI PHỤC THIẾT KẾ &amp; NỘI DUNG GỐC
               </button>
             </div>
-          </div>
+          </details>
 
-          <div class="ed-info-card" style="margin-top: 14px;">
-            <h3 class="ed-subhead">Đồng bộ nội dung từ Google Sheets</h3>
-            <p class="ed-note">
-              Nếu bạn muốn sửa nhanh danh sách video/chữ bằng Google Sheets, bật <strong>Chia sẻ → Bất kỳ ai có đường liên kết (Người xem)</strong> trên bảng tính của bạn.
-            </p>
-            <div class="ed-btn-stack">
+          <details class="ed-details" style="margin-top: 10px;">
+            <summary>Đồng bộ từ Google Sheets</summary>
+            <div class="ed-btn-stack" style="margin-top: 10px;">
               <a
                 id="ed-open-sheet-btn"
                 href="https://docs.google.com/spreadsheets/d/1hF0Mm2Ai1ryGXaKwkB43pLLUA6fMGaDdknpnJj9J_Fo/edit"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="pill-btn pill-outline ed-full-btn"
+                class="copy-btn ed-full-btn"
+                style="text-align: center;"
               >
                 MỞ BẢNG TÍNH GOOGLE SHEETS ↗
               </a>
@@ -716,7 +760,7 @@
                 TẢI LẠI TỪ GOOGLE SHEETS
               </button>
             </div>
-          </div>
+          </details>
         </div>
       </div>
     </div>
@@ -725,7 +769,7 @@
   <!-- Toast notification -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="data.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

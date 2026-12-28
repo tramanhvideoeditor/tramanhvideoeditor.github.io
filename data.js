@@ -5,8 +5,8 @@ window.PORTFOLIO_DATA = {
     githubEditUrl: "https://github.com/tramanhmarketing-cpu/tramanhmarketing-cpu.github.io/edit/main/data.js"
   },
   design: {
-    fontDisplay: "Montserrat",
-    fontBody: "Barlow Condensed",
+    fontDisplay: "Phudu",
+    fontBody: "Phudu",
     bgColor: "#050507",
     accentColor: "#168bff",
     gradStart: "#74ecff",
@@ -18,7 +18,7 @@ window.PORTFOLIO_DATA = {
     heroHeightVh: 76,
     heroPosY: 50,
     heroZoom: 100,
-    portraitScale: 86,
+    portraitScale: 96,
     portraitX: 0,
     portraitY: 0,
     portraitHidden: false,
@@ -143,7 +143,7 @@ window.PORTFOLIO_DATA = {
       title: "PHÂN ĐOẠN PHIM ĐIỆN ẢNH \"THÁM TỬ KIÊN\"",
       description: "Mô tả: Đây là sản phẩm thực hành dựa trên source phim gốc từ dự án “Thám Tử Kiên”.",
       role: "EDITOR",
-      aspect: "16:9",
+      aspect: "2.39:1",
       driveId: "1Pt7H_AYUl4kSzU1la4lBkNnJ9aTsZWo0"
     },
     {
@@ -247,8 +247,8 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "int-ky-hoa-tien-ich",
-      category: "interview",
-      categoryLabel: "INTERVIEW",
+      category: "talking-head",
+      categoryLabel: "TALKING HEAD",
       client: "KỲ HOÀ DRIVING GOLF",
       title: "TIỆN ÍCH TẠI KỲ HOÀ DRIVING GOLF",
       description: "Giới thiệu trải nghiệm thực tế và các tiện ích nổi bật tại sân tập Kỳ Hoà.",
@@ -258,8 +258,8 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "int-ky-hoa-golfer",
-      category: "interview",
-      categoryLabel: "INTERVIEW",
+      category: "talking-head",
+      categoryLabel: "TALKING HEAD",
       client: "KỲ HOÀ DRIVING GOLF",
       title: "KỲ HOÀ CÓ GÌ MÀ ĐƯỢC GIỚI GOLFER YÊU THÍCH?",
       description: "Phỏng vấn cảm nhận từ chính golfer về không gian luyện tập tại Kỳ Hoà.",
@@ -269,44 +269,44 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "th-lp-pick-promo",
-      category: "talking-head",
-      categoryLabel: "TALKING HEAD",
+      category: "short-form",
+      categoryLabel: "SHORT-FORM",
       client: "LP SUPPORTS VIETNAM",
       title: "ANH DŨNG — PICKLEBALL PROMO",
-      description: "Video talking head kết hợp B-roll thể thao giới thiệu phụ kiện Pickleball.",
+      description: "Video promo kết hợp B-roll thể thao giới thiệu phụ kiện Pickleball.",
       role: "EDITOR",
       aspect: "9:16",
       driveId: "151_l_n7ZrHJUbkSI11MO6dZVGh3aWFI4"
     },
     {
       id: "th-lp-cau-long-promo",
-      category: "talking-head",
-      categoryLabel: "TALKING HEAD",
+      category: "short-form",
+      categoryLabel: "SHORT-FORM",
       client: "LP SUPPORTS VIETNAM",
       title: "ANH DŨNG — CẦU LÔNG PROMO",
-      description: "Video talking head chia sẻ kiến thức bảo vệ khớp cho người chơi cầu lông.",
+      description: "Video promo chia sẻ kiến thức bảo vệ khớp cho người chơi cầu lông.",
       role: "EDITOR",
       aspect: "9:16",
       driveId: "1-vVANYoUH0aJnQZAbNcXumIGrW3-vysN"
     },
     {
       id: "th-lp-binh-minh",
-      category: "talking-head",
-      categoryLabel: "TALKING HEAD",
+      category: "short-form",
+      categoryLabel: "SHORT-FORM",
       client: "LP SUPPORTS VIETNAM",
       title: "ANH BÌNH MINH — SLOW MOTION",
       description: "Video kết hợp chia sẻ trực diện cùng các cú máy slow-motion thể thao.",
       role: "EDITOR",
-      aspect: "9:16",
+      aspect: "4:3",
       driveId: "1a35H8NXPSkQXluQ-C6RZG0HtCD7FuT-M"
     },
     {
       id: "th-godmother",
-      category: "talking-head",
-      categoryLabel: "TALKING HEAD",
+      category: "short-form",
+      categoryLabel: "SHORT-FORM",
       client: "GODMOTHER",
       title: "GODMOTHER — BRAND STORYTELLING",
-      description: "Video talking head nhịp điệu tinh tế làm nổi bật thông điệp thương hiệu.",
+      description: "Video short-form nhịp điệu tinh tế làm nổi bật thông điệp thương hiệu.",
       role: "EDITOR",
       aspect: "9:16",
       driveId: "1HX6NsV4RyRP6-WyJ8FDCAQU6eWnp28hA"
@@ -341,7 +341,7 @@ window.PORTFOLIO_DATA = {
       title: "HELL'S KITCHEN — TEASER DEMO",
       description: "Teaser nhịp dựng kịch tính cho gameshow với hiệu ứng chuyển cảnh mạnh.",
       role: "EDITOR",
-      aspect: "9:16",
+      aspect: "16:9",
       driveId: "1BQ0WCnnxsih6hOz-rgG-GbvTL0uWGcUi"
     },
     {
@@ -352,7 +352,7 @@ window.PORTFOLIO_DATA = {
       title: "TEASER HELL'S KITCHEN #1",
       description: "Phiên bản teaser chính thức đẩy cao cao trào hình ảnh và đồ hoạ mở màn.",
       role: "EDITOR",
-      aspect: "9:16",
+      aspect: "16:9",
       driveId: "1Mw6KGASsWzTXzKUI8QXPVkJKBtsKX2KR"
     },
     {

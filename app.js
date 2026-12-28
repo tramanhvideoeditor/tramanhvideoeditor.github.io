@@ -2,13 +2,18 @@
   const DEFAULT_DATA = window.PORTFOLIO_DATA;
   if (!DEFAULT_DATA) return;
 
-  const STORAGE_KEY = "tram_anh_portfolio_draft_v11";
-  const ASSET_VER = "11";
+  const STORAGE_KEY = "tram_anh_portfolio_draft_v12";
+  const ASSET_VER = "12";
   const MAX_HISTORY = 60;
 
+  const GH_TOKEN_KEY = "tram_anh_gh_publish_token";
+  const GH_OWNER = "tramanhmarketing-cpu";
+  const GH_REPO = "tramanhmarketing-cpu.github.io";
+  const GH_FILE_PATH = "data.js";
+
   const DEFAULT_DESIGN = {
-    fontDisplay: "Montserrat",
-    fontBody: "Barlow Condensed",
+    fontDisplay: "Phudu",
+    fontBody: "Phudu",
     bgColor: "#050507",
     accentColor: "#168bff",
     gradStart: "#74ecff",
@@ -20,7 +25,7 @@
     heroHeightVh: 76,
     heroPosY: 50,
     heroZoom: 100,
-    portraitScale: 86,
+    portraitScale: 96,
     portraitX: 0,
     portraitY: 0,
     portraitHidden: false,
@@ -31,6 +36,8 @@
     customFonts: [],
     elements: {}
   };
+
+  const PORTFOLIO_COLOR_PATTERN = ["blue", "cyan", "blue", "cyan", "blue", "blue", "cyan", "cyan", "cyan"];
 
   const SECTION_LABELS = {
     about: "01 · Giới thiệu & Học vấn",
@@ -65,6 +72,7 @@
   const layerPickPortrait = document.getElementById("layer-pick-portrait");
   const heroBgEl = document.getElementById("hero-bg-img");
   const heroPortfolioTextEl = document.getElementById("hero-portfolio-text");
+  const heroPortraitShadowEl = document.getElementById("hero-portrait-shadow");
   const heroPortraitEl = document.getElementById("hero-portrait-img");
   const heroKickerEl = document.getElementById("hero-kicker");
   const heroDisplayNameEl = document.getElementById("hero-display-name");
@@ -203,6 +211,13 @@
   const edCopyJsBtn = document.getElementById("ed-copy-js-btn");
   const edExportJsBtn = document.getElementById("ed-export-js-btn");
   const edResetBtn = document.getElementById("ed-reset-btn");
+  const ghTokenStatus = document.getElementById("gh-token-status");
+  const ghConnectedBox = document.getElementById("gh-connected-box");
+  const ghSetupBox = document.getElementById("gh-setup-box");
+  const ghTokenInput = document.getElementById("gh-token-input");
+  const edPublishNowBtn = document.getElementById("ed-publish-now-btn");
+  const edDisconnectGhBtn = document.getElementById("ed-disconnect-gh-btn");
+  const edConnectSaveBtn = document.getElementById("ed-connect-save-btn");
 
   function cloneData(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -459,7 +474,7 @@
     root.setProperty("--hero-height", `${Number(d.heroHeightVh || 76)}vh`);
     root.setProperty("--hero-pos-y", `${Number(d.heroPosY ?? 50)}%`);
     root.setProperty("--hero-zoom", String((Number(d.heroZoom || 100)) / 100));
-    root.setProperty("--portrait-scale", String((Number(d.portraitScale ?? 86)) / 100));
+    root.setProperty("--portrait-scale", String((Number(d.portraitScale ?? 96)) / 100));
     root.setProperty("--portrait-x", `${Number(d.portraitX || 0)}px`);
     root.setProperty("--portrait-y", `${Number(d.portraitY || 0)}px`);
     root.setProperty("--cols-wide", String(Number(d.colsWide || 2)));
@@ -467,6 +482,9 @@
 
     if (heroPortraitEl) {
       heroPortraitEl.classList.toggle("design-hidden", Boolean(d.portraitHidden));
+    }
+    if (heroPortraitShadowEl) {
+      heroPortraitShadowEl.classList.toggle("design-hidden", Boolean(d.portraitHidden));
     }
     if (dsTogglePortrait) {
       dsTogglePortrait.textContent = d.portraitHidden ? "HIỆN LẠI ẢNH CHÂN DUNG" : "ẨN ẢNH CHÂN DUNG";
@@ -522,6 +540,22 @@
     });
   }
 
+  function renderHeroPortfolioText(text) {
+    if (!heroPortfolioTextEl) return;
+    const raw = String(text || "PORTFOLIO");
+    let colorIdx = 0;
+    const chars = Array.from(raw).map((ch) => {
+      if (ch === " ") return `<span class="pt-char">&nbsp;</span>`;
+      const cls =
+        PORTFOLIO_COLOR_PATTERN[colorIdx % PORTFOLIO_COLOR_PATTERN.length] === "blue"
+          ? "pt-blue"
+          : "pt-cyan";
+      colorIdx += 1;
+      return `<span class="pt-char ${cls}">${escapeHtml(ch)}</span>`;
+    });
+    heroPortfolioTextEl.innerHTML = `<span class="hero-portfolio-3d">${chars.join("")}</span>`;
+  }
+
   function syncDesignControls() {
     ensureCustomFontOptions();
     const d = state.design || DEFAULT_DESIGN;
@@ -541,8 +575,8 @@
     dsGradAngleVal.textContent = `${d.gradAngle}°`;
 
     if (dsPortraitScale) {
-      dsPortraitScale.value = String(d.portraitScale ?? 86);
-      dsPortraitScaleVal.textContent = `${d.portraitScale ?? 86}%`;
+      dsPortraitScale.value = String(d.portraitScale ?? 96);
+      dsPortraitScaleVal.textContent = `${d.portraitScale ?? 96}%`;
     }
     if (dsPortraitX) {
       dsPortraitX.value = String(d.portraitX ?? 0);
@@ -745,7 +779,7 @@
       stSizeInput.min = "30";
       stSizeInput.max = "140";
       stSizeInput.step = "2";
-      stSizeInput.value = String(state.design.portraitScale ?? 86);
+      stSizeInput.value = String(state.design.portraitScale ?? 96);
       stXyReadout.textContent = `X:${Math.round(state.design.portraitX || 0)} Y:${Math.round(state.design.portraitY || 0)}`;
       return;
     }
@@ -830,12 +864,17 @@
     const val = el.textContent.trim();
 
     if (!val) {
-      el.textContent = inlineBeforeText;
+      if (id === "hero-portfolio-text") {
+        renderHeroPortfolioText(inlineBeforeText);
+      } else {
+        el.textContent = inlineBeforeText;
+      }
       inlineBeforeSnap = null;
       return;
     }
 
     if (val === inlineBeforeText.trim()) {
+      if (id === "hero-portfolio-text") renderHeroPortfolioText(val);
       inlineBeforeSnap = null;
       return;
     }
@@ -889,6 +928,9 @@
       syncEditorFields();
     } else if (inlineField) {
       state.profile[inlineField] = val;
+      if (inlineField === "heroPortfolioText") {
+        renderHeroPortfolioText(val);
+      }
       if (inlineField === "phone") {
         state.profile.phoneRaw = val.replace(/\s+/g, "");
         if (contactPhoneLink) contactPhoneLink.href = `tel:${state.profile.phoneRaw}`;
@@ -1066,6 +1108,7 @@
     studioBar.removeAttribute("hidden");
     syncDesignControls();
     syncEditorFields();
+    syncGitHubConnectUI();
     if (openDrawer) {
       editorModal.removeAttribute("hidden");
     }
@@ -1173,6 +1216,7 @@
         .filter((r) => r[0] && r[0] !== "TheLoai" && extractDriveId(r[6]))
         .map((r, i) => {
           const cat = String(r[0]).trim().toLowerCase();
+          const rawAspect = String(r[5] || "").trim();
           return {
             id: `sheet-vid-${i}`,
             category: labelByCat[cat] ? cat : "short-form",
@@ -1181,7 +1225,7 @@
             title: r[2] || `Video #${i + 1}`,
             description: r[3] || "",
             role: r[4] || "EDITOR",
-            aspect: String(r[5] || "").includes("16") ? "16:9" : "9:16",
+            aspect: rawAspect || "9:16",
             driveId: extractDriveId(r[6])
           };
         });
@@ -1206,9 +1250,7 @@
     if (heroPortraitEl && p.heroPortrait) {
       heroPortraitEl.src = p.heroPortrait.startsWith("data:") ? p.heroPortrait : `${p.heroPortrait}?v=${ASSET_VER}`;
     }
-    if (heroPortfolioTextEl) {
-      heroPortfolioTextEl.textContent = p.heroPortfolioText || "PORTFOLIO";
-    }
+    renderHeroPortfolioText(p.heroPortfolioText || "PORTFOLIO");
     if (heroKickerEl) heroKickerEl.textContent = p.heroKicker || "";
     if (heroDisplayNameEl) heroDisplayNameEl.textContent = p.displayName || p.name || "";
     if (heroLeadEl) heroLeadEl.textContent = p.heroLead || "";
@@ -1326,8 +1368,22 @@
     });
   }
 
+  function isLandscapeAspect(aspectStr) {
+    const a = String(aspectStr || "");
+    return a.includes("16:9") || a.includes("2.39") || a.includes("4:3") || a.includes("1:1");
+  }
+
+  function getPosterAspectClass(aspectStr) {
+    const a = String(aspectStr || "");
+    if (a.includes("2.39")) return "aspect-cinema";
+    if (a.includes("16:9")) return "aspect-wide";
+    if (a.includes("4:3")) return "aspect-43";
+    if (a.includes("1:1")) return "aspect-square";
+    return "aspect-reel";
+  }
+
   function createVideoCard(video, playlistIndex) {
-    const isWide = video.aspect === "16:9";
+    const aspectCls = getPosterAspectClass(video.aspect);
     const thumbUrl = `https://lh3.googleusercontent.com/d/${video.driveId}=w720`;
 
     // Use <article> so every inner text field (client, title, description, role) is independently selectable & inline-editable!
@@ -1342,7 +1398,7 @@
     card.setAttribute("aria-label", `Phát video ${video.title} — ${video.client}`);
 
     card.innerHTML = `
-      <div class="video-poster ${isWide ? "aspect-wide" : "aspect-reel"}">
+      <div class="video-poster ${aspectCls}">
         <img
           src="${thumbUrl}"
           alt="${escapeHtml(video.title)}"
@@ -1364,7 +1420,32 @@
       </div>
     `;
 
+    const posterEl = card.querySelector(".video-poster");
+    const tagEl = card.querySelector(".video-format-tag");
     const imgEl = card.querySelector(".video-thumb");
+
+    // Preserve 100% original uncropped aspect ratio directly from loaded video thumbnail
+    imgEl.addEventListener("load", () => {
+      const nw = imgEl.naturalWidth;
+      const nh = imgEl.naturalHeight;
+      if (nw > 0 && nh > 0) {
+        const ratio = nw / nh;
+        video._naturalRatio = ratio;
+        if (posterEl) {
+          posterEl.style.aspectRatio = `${nw} / ${nh}`;
+        }
+        let label = "9:16";
+        if (ratio >= 2.1) label = "2.39:1";
+        else if (ratio >= 1.55) label = "16:9";
+        else if (ratio >= 1.2) label = "4:3";
+        else if (ratio >= 0.92) label = "1:1";
+        else if (ratio >= 0.72) label = "4:5";
+        else label = "9:16";
+        video._detectedAspect = label;
+        if (tagEl) tagEl.textContent = label;
+      }
+    });
+
     imgEl.addEventListener("error", () => {
       imgEl.style.display = "none";
     });
@@ -1386,12 +1467,12 @@
   function renderWorks() {
     worksContainerEl.innerHTML = "";
     const allSections = [
-      { id: "film", title: "FILM", grad: "canva-gradient-rl", sub: "DỰNG PHIM ĐIỆN ẢNH · 16:9", wide: true },
-      { id: "commercial", title: "COMMERCIAL", grad: "canva-gradient-lr", sub: "QUẢNG CÁO THƯƠNG MẠI TVC · 16:9", wide: true },
-      { id: "bts", title: "BEHIND THE SCENES", grad: "canva-gradient-rl", sub: "HẬU TRƯỜNG GHI HÌNH · 16:9", wide: true },
-      { id: "interview", title: "SOCIAL CONTENT — INTERVIEW", grad: "canva-gradient-lr", sub: "PHỎNG VẤN THỰC TẾ & STREET INTERVIEW · 9:16", wide: false },
-      { id: "talking-head", title: "TALKING HEAD", grad: "canva-gradient-rl", sub: "CHIA SẺ CHUYÊN MÔN & BRAND STORY · 9:16", wide: false },
-      { id: "short-form", title: "SHORT-FORM", grad: "canva-gradient-lr", sub: "TEASER, CULINARY, LIFESTYLE & RECAP · 9:16", wide: false }
+      { id: "film", title: "FILM", grad: "canva-gradient-rl", sub: "DỰNG PHIM ĐIỆN ẢNH" },
+      { id: "commercial", title: "COMMERCIAL", grad: "canva-gradient-lr", sub: "QUẢNG CÁO THƯƠNG MẠI TVC" },
+      { id: "bts", title: "BEHIND THE SCENES", grad: "canva-gradient-rl", sub: "HẬU TRƯỜNG GHI HÌNH" },
+      { id: "interview", title: "SOCIAL CONTENT — INTERVIEW", grad: "canva-gradient-lr", sub: "PHỎNG VẤN THỰC TẾ & STREET INTERVIEW" },
+      { id: "talking-head", title: "TALKING HEAD", grad: "canva-gradient-rl", sub: "CHIA SẺ CHUYÊN MÔN & REVIEW THỰC TẾ" },
+      { id: "short-form", title: "SHORT-FORM", grad: "canva-gradient-lr", sub: "PROMO, TEASER, CULINARY, LIFESTYLE & RECAP" }
     ];
 
     const sections =
@@ -1417,19 +1498,32 @@
         <h3 class="canva-display ${sec.grad} category-block-title" data-design-el="cat-title-${sec.id}" data-design-label="Tiêu đề mục ${escapeHtml(sec.title)}">${escapeHtml(sec.title)}</h3>
         <span class="category-block-sub" data-design-el="cat-sub-${sec.id}" data-design-label="Phụ đề mục ${escapeHtml(sec.title)}">${escapeHtml(sec.sub)} · ${items.length} VIDEO</span>
       `;
-
-      const grid = document.createElement("div");
-      grid.className = sec.wide
-        ? `video-grid-wide${items.length === 1 ? " single-item" : ""}`
-        : "video-grid-reel";
-
-      items.forEach((video) => {
-        const idx = currentPlaylist.findIndex((x) => x.id === video.id);
-        grid.appendChild(createVideoCard(video, idx));
-      });
-
       block.appendChild(headerDiv);
-      block.appendChild(grid);
+
+      // Group horizontal/4:3 videos separately from vertical 9:16 videos so EVERY video stays in its exact native aspect ratio without squishing!
+      const wideItems = items.filter((v) => isLandscapeAspect(v.aspect));
+      const reelItems = items.filter((v) => !isLandscapeAspect(v.aspect));
+
+      if (wideItems.length > 0) {
+        const wideGrid = document.createElement("div");
+        wideGrid.className = `video-grid-wide${wideItems.length === 1 ? " single-item" : ""}`;
+        wideItems.forEach((video) => {
+          const idx = currentPlaylist.findIndex((x) => x.id === video.id);
+          wideGrid.appendChild(createVideoCard(video, idx));
+        });
+        block.appendChild(wideGrid);
+      }
+
+      if (reelItems.length > 0) {
+        const reelGrid = document.createElement("div");
+        reelGrid.className = `video-grid-reel${wideItems.length > 0 ? " video-subgrid-gap" : ""}`;
+        reelItems.forEach((video) => {
+          const idx = currentPlaylist.findIndex((x) => x.id === video.id);
+          reelGrid.appendChild(createVideoCard(video, idx));
+        });
+        block.appendChild(reelGrid);
+      }
+
       worksContainerEl.appendChild(block);
     });
   }
@@ -1449,7 +1543,18 @@
     if (!video) return;
 
     currentIndex = index;
-    lightboxStage.classList.toggle("stage-reel", video.aspect === "9:16");
+    const isReel = !isLandscapeAspect(video._detectedAspect || video.aspect);
+    lightboxStage.classList.toggle("stage-reel", isReel);
+    if (video._naturalRatio) {
+      lightboxStage.style.aspectRatio = String(video._naturalRatio);
+    } else if (String(video.aspect).includes("4:3")) {
+      lightboxStage.style.aspectRatio = "4 / 3";
+    } else if (String(video.aspect).includes("2.39")) {
+      lightboxStage.style.aspectRatio = "2.39 / 1";
+    } else {
+      lightboxStage.style.aspectRatio = isReel ? "9 / 16" : "16 / 9";
+    }
+
     lightboxCategory.textContent = video.categoryLabel;
     lightboxClient.textContent = video.client;
     lightboxCounter.textContent = `${index + 1} / ${currentPlaylist.length}`;
@@ -1700,7 +1805,7 @@
   stSizeInput.addEventListener("change", () => {
     const v = Number(stSizeInput.value);
     if (selectedElId === "hero-portrait") {
-      const clamped = Math.max(30, Math.min(140, v || 86));
+      const clamped = Math.max(30, Math.min(140, v || 96));
       pushHistory();
       state.design.portraitScale = clamped;
       stSizeInput.value = String(clamped);
@@ -1714,7 +1819,7 @@
 
   stSizeDec.addEventListener("click", () => {
     if (selectedElId === "hero-portrait") {
-      const v = Math.max(30, (Number(state.design.portraitScale ?? 86)) - 4);
+      const v = Math.max(30, (Number(state.design.portraitScale ?? 96)) - 4);
       pushHistory();
       state.design.portraitScale = v;
       stSizeInput.value = String(v);
@@ -1731,7 +1836,7 @@
 
   stSizeInc.addEventListener("click", () => {
     if (selectedElId === "hero-portrait") {
-      const v = Math.min(140, (Number(state.design.portraitScale ?? 86)) + 4);
+      const v = Math.min(140, (Number(state.design.portraitScale ?? 96)) + 4);
       pushHistory();
       state.design.portraitScale = v;
       stSizeInput.value = String(v);
@@ -1806,10 +1911,165 @@
     }
   });
 
+  // ---------- 1-Click Direct Auto-Save to Live GitHub Pages ----------
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    bytes.forEach((b) => {
+      bin += String.fromCharCode(b);
+    });
+    return btoa(bin);
+  }
+
+  function getSavedGhToken() {
+    try {
+      return (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
+    } catch {
+      return "";
+    }
+  }
+
+  function syncGitHubConnectUI() {
+    const hasToken = Boolean(getSavedGhToken());
+    if (ghTokenStatus) {
+      ghTokenStatus.textContent = hasToken
+        ? "✓ Đã kết nối — Bấm 'Lưu Web' sẽ tự lưu thẳng!"
+        : "Chưa kết nối tự động lưu (chỉ cần nhập mã 1 lần)";
+      ghTokenStatus.classList.toggle("connected", hasToken);
+    }
+    if (ghConnectedBox) {
+      if (hasToken) ghConnectedBox.removeAttribute("hidden");
+      else ghConnectedBox.setAttribute("hidden", "");
+    }
+    if (ghSetupBox) {
+      if (hasToken) ghSetupBox.setAttribute("hidden", "");
+      else ghSetupBox.removeAttribute("hidden");
+    }
+  }
+
+  let isPublishing = false;
+  async function publishToGitHub(explicitToken) {
+    if (isPublishing) return false;
+    saveDraft();
+    const token = (explicitToken || getSavedGhToken()).trim();
+    if (!token) {
+      editorModal.removeAttribute("hidden");
+      switchEditorTab("sync");
+      syncGitHubConnectUI();
+      showToast("Kết nối mã GitHub 1 lần duy nhất để từ sau bấm 'Lưu Web' tự lưu ngay!");
+      return false;
+    }
+
+    isPublishing = true;
+    const prevTopLabel = stQuickSave.textContent;
+    stQuickSave.textContent = "⏳ Đang lưu...";
+    stQuickSave.disabled = true;
+    if (edPublishNowBtn) edPublishNowBtn.disabled = true;
+    if (edConnectSaveBtn) edConnectSaveBtn.disabled = true;
+
+    try {
+      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE_PATH}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      const getRes = await fetch(`${apiUrl}?ref=main`, { headers });
+      if (getRes.status === 401 || getRes.status === 403) {
+        throw new Error("AUTH_INVALID");
+      }
+      let sha = undefined;
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      }
+
+      const contentB64 = utf8ToBase64(buildDataJsCode());
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message: "Cập nhật Portfolio trực tiếp từ Studio Thiết kế",
+          content: contentB64,
+          sha,
+          branch: "main"
+        })
+      });
+
+      if (!putRes.ok) {
+        if (putRes.status === 401 || putRes.status === 403) {
+          throw new Error("AUTH_INVALID");
+        }
+        throw new Error(`HTTP_${putRes.status}`);
+      }
+
+      // Save verified token locally on this browser for future 1-click auto-saves
+      try {
+        localStorage.setItem(GH_TOKEN_KEY, token);
+      } catch {}
+      syncGitHubConnectUI();
+      if (cmsSyncStatus) cmsSyncStatus.textContent = "✓ Đã tự động lưu thẳng lên Web thật!";
+      stQuickSave.textContent = "✓ Đã lưu Web!";
+      showToast("✓ Đã tự động lưu thẳng lên Web thật! Mọi người sẽ thấy bản mới sau ~20–30 giây.");
+      setTimeout(() => {
+        stQuickSave.textContent = "Lưu Web";
+      }, 2600);
+      return true;
+    } catch (err) {
+      stQuickSave.textContent = prevTopLabel || "Lưu Web";
+      editorModal.removeAttribute("hidden");
+      switchEditorTab("sync");
+      if (err && err.message === "AUTH_INVALID") {
+        try {
+          localStorage.removeItem(GH_TOKEN_KEY);
+        } catch {}
+        syncGitHubConnectUI();
+        showToast("Mã GitHub không hợp lệ hoặc thiếu quyền 'repo' — hãy tạo lại mã mới nhé!");
+      } else {
+        showToast("Chưa lưu được tự động (kiểm tra mạng hoặc thử bấm Lưu Web lại nhé).");
+      }
+      return false;
+    } finally {
+      isPublishing = false;
+      stQuickSave.disabled = false;
+      if (edPublishNowBtn) edPublishNowBtn.disabled = false;
+      if (edConnectSaveBtn) edConnectSaveBtn.disabled = false;
+    }
+  }
+
+  // Clicking top-bar 'Lưu Web' saves & publishes directly in 1 click when connected!
   stQuickSave.addEventListener("click", () => {
-    editorModal.removeAttribute("hidden");
-    switchEditorTab("sync");
+    publishToGitHub();
   });
+
+  if (edPublishNowBtn) {
+    edPublishNowBtn.addEventListener("click", () => {
+      publishToGitHub();
+    });
+  }
+
+  if (edConnectSaveBtn) {
+    edConnectSaveBtn.addEventListener("click", async () => {
+      const token = (ghTokenInput && ghTokenInput.value.trim()) || "";
+      if (!token) {
+        showToast("Hãy dán mã GitHub vừa tạo vào ô trước khi bấm Kết nối nhé!");
+        return;
+      }
+      const ok = await publishToGitHub(token);
+      if (ok && ghTokenInput) ghTokenInput.value = "";
+    });
+  }
+
+  if (edDisconnectGhBtn) {
+    edDisconnectGhBtn.addEventListener("click", () => {
+      try {
+        localStorage.removeItem(GH_TOKEN_KEY);
+      } catch {}
+      syncGitHubConnectUI();
+      showToast("Đã ngắt kết nối mã GitHub trên trình duyệt này.");
+    });
+  }
 
   stExitDesign.addEventListener("click", exitDesignMode);
 
