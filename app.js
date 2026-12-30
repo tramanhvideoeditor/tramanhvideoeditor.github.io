@@ -3,7 +3,7 @@
   if (!DEFAULT_DATA) return;
 
   const STORAGE_KEY = "tram_anh_portfolio_draft_v17";
-  const ASSET_VER = "17";
+  const ASSET_VER = "18";
   const MAX_HISTORY = 60;
 
   const GH_TOKEN_KEY = "tram_anh_gh_publish_token";
