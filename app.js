@@ -1373,6 +1373,13 @@
     return "aspect-reel";
   }
 
+  // Keep captions only on the three specific projects selected by the portfolio owner.
+  // Drive IDs are stable even if an old draft or Google Sheets replaces the local IDs.
+  const captionVideoDriveIds = new Set(["1Pt7H_AYUl4kSzU1la4lBkNnJ9aTsZWo0","18aLTkPIv7aLSvx-a-gPhNJL1lLr4XGkH","1X1P3XMow9T6q7Xhsv5pMzXtx4PGdOD79"]);
+  function getVideoDescription(video) {
+    return captionVideoDriveIds.has(String(video.driveId || "")) ? String(video.description || "").trim() : "";
+  }
+
   function createVideoCard(video, playlistIndex) {
     const aspectCls = getPosterAspectClass(video.aspect);
     const thumbUrl = `https://lh3.googleusercontent.com/d/${video.driveId}=w720`;
@@ -1406,7 +1413,7 @@
       <div class="video-card-body">
         <span class="video-client" data-design-el="vid-client-${escapeHtml(video.id)}" data-design-label="Khách hàng (${escapeHtml(video.title)})" data-bind-video="${escapeHtml(video.id)}" data-bind-field="client">${escapeHtml(video.client)}</span>
         <h4 class="video-title" data-design-el="vid-title-${escapeHtml(video.id)}" data-design-label="Tên video (${escapeHtml(video.title)})" data-bind-video="${escapeHtml(video.id)}" data-bind-field="title">${escapeHtml(video.title)}</h4>
-        <p class="video-desc" data-design-el="vid-desc-${escapeHtml(video.id)}" data-design-label="Mô tả (${escapeHtml(video.title)})" data-bind-video="${escapeHtml(video.id)}" data-bind-field="description">${escapeHtml(video.description)}</p>
+        <p class="video-desc" data-design-el="vid-desc-${escapeHtml(video.id)}" data-design-label="Mô tả (${escapeHtml(video.title)})" data-bind-video="${escapeHtml(video.id)}" data-bind-field="description">${escapeHtml(getVideoDescription(video))}</p>
         <span class="video-role" data-design-el="vid-role-${escapeHtml(video.id)}" data-design-label="Vai trò (${escapeHtml(video.title)})" data-bind-video="${escapeHtml(video.id)}" data-bind-field="role">${escapeHtml(video.role)}</span>
       </div>
     `;
@@ -1563,7 +1570,10 @@
     lightboxClient.textContent = video.client;
     lightboxCounter.textContent = `${index + 1} / ${currentPlaylist.length}`;
     lightboxTitle.textContent = video.title;
-    lightboxDesc.textContent = video.description;
+    const descriptionHidden = Boolean(state.design?.elements?.[`vid-desc-${video.id}`]?.hidden);
+    const description = descriptionHidden ? "" : getVideoDescription(video);
+    lightboxDesc.textContent = description;
+    lightboxDesc.hidden = !description;
     lightboxRole.textContent = video.role;
     lightboxDriveLink.href = `https://drive.google.com/file/d/${video.driveId}/view`;
     lightboxIframe.src = `https://drive.google.com/file/d/${video.driveId}/preview`;
