@@ -22,6 +22,21 @@
     }
   </script>
   <link rel="stylesheet" href="styles.css?v=26" />
+  <style>
+    /* Keep the foreground fully opaque throughout the opening sequence. */
+    .hero-banner-stage { isolation:isolate }
+    .hero-banner-stage #hero-portrait-img { z-index:3; opacity:1 }
+    html.hero-intro-pending body:not(.design-mode) #hero-portrait-img { opacity:1; translate:0 42px }
+    @keyframes portrait-rise-solid { from { translate:0 42px } to { translate:0 0 } }
+    @media (prefers-reduced-motion:no-preference) {
+      html.hero-intro-active body:not(.design-mode) #hero-portrait-img { animation:portrait-rise-solid 1.45s cubic-bezier(.16,1,.3,1) backwards }
+    }
+    .footer-inner { justify-content:flex-end }
+    .site-footer { padding:0 0 14px }
+    #contact-zalo-cta { border-radius:6px }
+    .header-inner.container { padding-inline:2vw }
+    .main-nav { justify-content:space-evenly }
+  </style>
 </head>
 <body>
   <!-- Canva-Style Floating Design Toolbar (Visible ONLY in ?edit=1 / Design Mode) -->
@@ -289,14 +304,13 @@
       <section class="section section-divider contact-section" id="contact" data-section-id="contact">
         <div class="container">
           <div class="contact-card">
-            <p class="contact-kicker" data-design-el="contact-kicker" data-design-label="Lời mời hợp tác cuối trang">LET'S CREATE SOMETHING TOGETHER</p>
-            <h2 class="canva-display canva-gradient-lr contact-display" data-design-el="contact-heading" data-design-label="Tiêu đề liên hệ cuối trang">LET'S TALK</h2>
+            <h2 class="canva-display canva-gradient-lr contact-display" data-design-el="contact-heading" data-design-label="Tiêu đề liên hệ cuối trang">PORTFOLIO</h2>
             <p class="contact-lead" data-design-el="contact-lead" data-design-label="Lời mời liên hệ">
               SẴN SÀNG TRAO ĐỔI CHO VỊ TRÍ VIDEO EDITOR, CONTENT CREATOR HOẶC DỰ ÁN FREELANCE.
             </p>
 
             <div class="contact-primary">
-              <a id="contact-zalo-cta" class="pill-btn pill-primary" href="https://zalo.me/0919377359" target="_blank" rel="noopener noreferrer" data-design-el="contact-zalo-cta" data-design-label="Nút liên hệ Zalo">CONTACT ME VIA ZALO ↗</a>
+              <a id="contact-zalo-cta" class="pill-btn pill-primary" href="https://zalo.me/0919377359" target="_blank" rel="noopener noreferrer" data-design-el="contact-zalo-cta" data-design-label="Nút liên hệ Zalo">ZALO LIÊN HỆ ↗</a>
             </div>
 
             <div class="contact-grid">
@@ -346,7 +360,6 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span id="footer-copy" data-design-el="footer-copy" data-design-label="Dòng bản quyền cuối trang">© 2026 NGUYỄN TRÂM ANH — VIDEO EDITOR &amp; CONTENT CREATOR</span>
       <div class="footer-right">
         <a href="#top" class="back-top-link">LÊN ĐẦU TRANG ↑</a>
       </div>
