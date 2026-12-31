@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Antonio:wght@600;700&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=League+Gothic&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&family=Phudu:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
 </head>
 <body>
   <!-- Canva-Style Floating Design Toolbar (Visible ONLY in ?edit=1 / Design Mode) -->
@@ -193,6 +193,15 @@
       </div>
     </section>
 
+    <!-- Silent project preview reel -->
+    <section id="project-showcase" class="project-showcase" aria-label="Video dự án nổi bật" hidden>
+      <div class="showcase-control-row container">
+        <button id="showcase-toggle" class="showcase-toggle" type="button" aria-pressed="false">TẠM DỪNG Ⅱ</button>
+      </div>
+      <div class="showcase-row"><div class="showcase-track"></div></div>
+      <div class="showcase-row showcase-reverse"><div class="showcase-track"></div></div>
+    </section>
+
     <!-- Reorderable Portfolio Sections Flow -->
     <div id="sections-flow">
       <!-- Introduction & Education -->
@@ -268,10 +277,15 @@
       <section class="section section-divider contact-section" id="contact" data-section-id="contact">
         <div class="container">
           <div class="contact-card">
-            <h2 class="canva-display canva-gradient-lr contact-display" data-design-el="contact-heading" data-design-label="Tiêu đề PORTFOLIO cuối trang">PORTFOLIO</h2>
+            <p class="contact-kicker" data-design-el="contact-kicker" data-design-label="Lời mời hợp tác cuối trang">LET'S CREATE SOMETHING TOGETHER</p>
+            <h2 class="canva-display canva-gradient-lr contact-display" data-design-el="contact-heading" data-design-label="Tiêu đề liên hệ cuối trang">LET'S TALK</h2>
             <p class="contact-lead" data-design-el="contact-lead" data-design-label="Lời mời liên hệ">
               SẴN SÀNG TRAO ĐỔI CHO VỊ TRÍ VIDEO EDITOR, CONTENT CREATOR HOẶC DỰ ÁN FREELANCE.
             </p>
+
+            <div class="contact-primary">
+              <a id="contact-zalo-cta" class="pill-btn pill-primary" href="https://zalo.me/0919377359" target="_blank" rel="noopener noreferrer" data-design-el="contact-zalo-cta" data-design-label="Nút liên hệ Zalo">CONTACT ME VIA ZALO ↗</a>
+            </div>
 
             <div class="contact-grid">
               <div class="contact-item" data-design-el="contact-item-location" data-design-label="Khối Khu vực">
@@ -297,7 +311,7 @@
             </div>
 
             <div class="contact-actions">
-              <a href="mailto:tramanh.marketing@gmail.com?subject=Li%C3%AAn%20h%E1%BB%87%20h%E1%BB%A3p%20t%C3%A1c%20Video%20Editor" class="pill-btn pill-primary" id="contact-email-cta" data-design-el="contact-email-cta" data-design-label="Nút GỬI EMAIL NGAY">
+              <a href="mailto:tramanh.marketing@gmail.com?subject=Li%C3%AAn%20h%E1%BB%87%20h%E1%BB%A3p%20t%C3%A1c%20Video%20Editor" class="pill-btn pill-outline" id="contact-email-cta" data-design-el="contact-email-cta" data-design-label="Nút GỬI EMAIL NGAY">
                 GỬI EMAIL NGAY
               </a>
               <a
@@ -771,6 +785,7 @@
   <div class="toast" id="copy-toast" role="status" aria-live="polite"></div>
 
   <script src="data.js?v=21"></script>
-  <script src="app.js?v=19"></script>
+  <script src="motion.js?v=1"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>

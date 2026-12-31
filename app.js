@@ -1526,6 +1526,19 @@
     applyDesign();
     syncDesignControls();
     syncEditorFields();
+    if (window.PortfolioMotion) {
+      window.PortfolioMotion.update(state.videos, (id) => {
+        if (isDesignMode) return;
+        if (activeCategory !== "all") {
+          activeCategory = "all";
+          renderFilterTabs();
+          renderWorks();
+          applyDesign();
+        }
+        const index = currentPlaylist.findIndex(video => video.id === id);
+        if (index >= 0) openLightbox(index);
+      });
+    }
   }
 
   // ---------- Lightbox ----------

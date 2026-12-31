@@ -2017,3 +2017,239 @@ body.design-mode .hero-portfolio-text[contenteditable="true"] {
 .mobile-drawer {
   display: none !important;
 }
+
+
+/* ---------- Motion / featured reel / contact finish ---------- */
+@keyframes portfolio-heading-in {
+  0% { opacity: 0; translate: 0 32px; clip-path: inset(100% -48px -48px -48px); }
+  45% { opacity: 0.9; }
+  100% { opacity: 1; translate: 0 0; clip-path: inset(-48px -48px -48px -48px); }
+}
+@keyframes portfolio-content-in {
+  from { opacity: 0; translate: 0 22px; }
+  to { opacity: 1; translate: 0 0; }
+}
+body:not(.design-mode) .motion-pending { opacity: 0; }
+body:not(.design-mode) .motion-heading-in {
+  animation: portfolio-heading-in 0.85s cubic-bezier(.16,1,.3,1) var(--motion-delay, 0ms) backwards;
+}
+body:not(.design-mode) .motion-content-in {
+  animation: portfolio-content-in 0.65s cubic-bezier(.16,1,.3,1) var(--motion-delay, 0ms) backwards;
+}
+.motion-pending:focus-visible, .motion-pending:focus-within { opacity: 1 !important; }
+
+/* Full-bleed motion reel, using compressed, silent clips from the existing projects. */
+.project-showcase {
+  --reel-gap: 16px;
+  --tile-height: clamp(210px, 19vw, 460px);
+  position: relative;
+  padding: 16px 0 36px;
+  overflow: hidden;
+}
+.project-showcase[hidden], .showcase-row[hidden] { display: none; }
+.showcase-control-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 auto 12px;
+  padding: 0 28px;
+}
+.showcase-toggle {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  font: 700 .7rem var(--font-display);
+  letter-spacing: .1em;
+  border-radius: 999px;
+}
+.showcase-toggle:hover, .showcase-toggle:focus-visible {
+  color: var(--grad-start);
+  border-color: var(--grad-start);
+}
+.showcase-row { overflow: hidden; }
+.showcase-row + .showcase-row { margin-top: var(--reel-gap); }
+.showcase-track {
+  width: max-content;
+  display: flex;
+  align-items: stretch;
+  animation: showcase-loop var(--reel-duration, 55s) linear infinite;
+  animation-play-state: paused;
+}
+.showcase-row:nth-of-type(3) .showcase-track { animation-direction: reverse; }
+.showcase-row.showcase-reverse .showcase-track { animation-direction: reverse; }
+.showcase-running .showcase-track { animation-play-state: running; }
+.showcase-running .showcase-row:hover .showcase-track,
+.showcase-running .showcase-row:focus-within .showcase-track { animation-play-state: paused; }
+.showcase-group {
+  display: flex;
+  align-items: stretch;
+  gap: var(--reel-gap);
+  padding-right: var(--reel-gap);
+  flex: 0 0 auto;
+  min-width: max(1240px, 100vw);
+  justify-content: space-between;
+}
+@keyframes showcase-loop {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.showcase-tile {
+  position: relative;
+  flex: 0 0 auto;
+  height: var(--tile-height);
+  width: calc(var(--tile-height) * var(--tile-ratio, 1.77778));
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  text-align: left;
+  isolation: isolate;
+}
+.showcase-tile img, .showcase-tile video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.showcase-tile video { opacity: 0; }
+.showcase-tile video.preview-playing { opacity: 1; }
+.showcase-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 34px 14px 12px;
+  background: linear-gradient(transparent, rgb(2 5 10 / .9));
+  color: white;
+  font: 700 clamp(.65rem,1.15vw,.9rem)/1.15 var(--font-display);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  opacity: 0;
+  translate: 0 7px;
+  transition: opacity .22s ease, translate .22s ease;
+}
+.showcase-tile:hover .showcase-caption,
+.showcase-tile:focus-visible .showcase-caption {
+  opacity: 1;
+  translate: 0 0;
+}
+.showcase-tile:focus-visible { outline: 2px solid var(--grad-start); outline-offset: -3px; }
+.showcase-play { color: var(--grad-start); flex: 0 0 auto; }
+body.design-mode .showcase-track { animation: none; }
+body.design-mode .showcase-duplicate { display: none; }
+body.design-mode .showcase-tile { cursor: default; }
+body.design-mode .showcase-row { overflow-x: auto; }
+@media (hover: none) {
+  .showcase-caption { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .motion-pending { opacity: 1 !important; }
+  .motion-heading-in, .motion-content-in { animation: none !important; }
+  .showcase-track { animation: none !important; }
+  .showcase-duplicate { display: none; }
+  .showcase-row { overflow-x: auto; }
+  .showcase-caption { opacity: 1; translate: 0 0; transition: none; }
+}
+
+/* Remove the full-width separator strokes while preserving card boundaries. */
+.section-divider, .education-strip, .contact-grid, .site-footer { border-top: 0; }
+.category-block-header, .filter-bar-wrap { border-bottom: 0; }
+.site-header, .site-header.scrolled { border-bottom-color: transparent; }
+
+/* A focused closing invitation; theme variables follow the design editor. */
+.contact-section { padding-top: max(var(--section-pad), 110px); padding-bottom: 62px; }
+.contact-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 24px 0 0;
+  text-align: center;
+}
+.contact-kicker {
+  color: var(--text-muted);
+  font: 800 clamp(.82rem, 1.2vw, 1.05rem)/1.3 var(--font-display);
+  letter-spacing: .15em;
+  margin: 0 0 22px;
+}
+.contact-display {
+  font-size: calc(clamp(3.8rem, 9vw, 7.5rem) * var(--display-scale));
+  display: block;
+  line-height: 1;
+  margin: 0 auto 24px;
+}
+.contact-lead { margin: 0 auto 22px; max-width: 54ch; }
+.contact-primary { display: flex; justify-content: center; padding: 12px 0 30px; }
+#contact-zalo-cta {
+  color: #fff;
+  background: linear-gradient(110deg, #061222 0%, var(--grad-end) 46%, var(--canva-blue) 100%);
+  background: linear-gradient(110deg, color-mix(in srgb,var(--grad-end) 28%,#061222) 0%, var(--grad-end) 48%, color-mix(in srgb,var(--canva-blue) 72%,#09233c) 100%);
+  border: 2px solid var(--grad-start);
+  padding: 17px 42px;
+  min-width: 250px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+  box-shadow: 0 0 22px color-mix(in srgb,var(--canva-blue) 30%,transparent), inset 0 0 12px rgb(255 255 255 / .15);
+}
+#contact-zalo-cta:hover, #contact-zalo-cta:focus-visible {
+  box-shadow: 0 0 30px color-mix(in srgb,var(--grad-start) 45%,transparent);
+}
+.contact-grid {
+  margin: 44px auto 0;
+  padding: 12px 0 0;
+  max-width: 960px;
+  gap: 30px;
+}
+.contact-value-col { align-items: center; }
+.contact-value, .contact-link { font-size: 1rem; }
+.contact-actions { justify-content: center; margin-top: 28px; }
+.contact-actions .pill-btn {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  font-size: .72rem;
+  padding: 9px 16px;
+}
+.contact-actions .pill-btn:hover { color: var(--grad-start); border-color: var(--grad-start); }
+
+/* Full-viewport layout: remove the previous fixed 1220/1560px canvas caps. */
+:root { --header-h: clamp(68px, 4.5vw, 120px); }
+html { font-size: max(var(--body-size), 1.12vw); }
+.container { width: 100%; max-width: none; padding-inline: 5vw; }
+.header-inner { gap: clamp(20px, 2vw, 48px); }
+.main-nav { gap: clamp(20px, 2.3vw, 52px); }
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.hero-banner-stage {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  max-height: none;
+  height: max(420px, calc(var(--hero-height) + 18vh - var(--header-h) - var(--studio-h)));
+}
+.hero-portfolio-text {
+  font-size: calc(min(24cqw, 40vh) * var(--display-scale));
+  max-width: 95%;
+}
+.hero-footer {
+  position: absolute;
+  inset: auto 0 clamp(22px, 4vh, 70px);
+  padding-bottom: 0;
+  margin: 0 auto;
+}
+.hero-identity { max-width: 46%; }
+.hero-name { font-size: calc(clamp(2.1rem, 4.5vw, 4.8rem) * var(--display-scale)); }
+.hero-kicker { font-size: .8rem; }
+.hero-cta-group .pill-btn { font-size: .8rem; padding: .85em 1.75em; }
+.contact-grid { max-width: min(85vw, 72rem); margin-inline: auto; }
+.video-card, .video-card:hover, .video-card:focus-visible, .showcase-tile { border: none; }
+.video-card:focus-visible { outline: 2px solid var(--grad-start); outline-offset: 3px; }
