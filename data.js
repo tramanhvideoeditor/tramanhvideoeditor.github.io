@@ -219,22 +219,22 @@ window.PORTFOLIO_DATA = {
         "fontSize": 27
       },
       "nav-skills": {
-        "fontSize": 30
+        "fontSize": 45
       },
       "nav-about": {
-        "fontSize": 30
+        "fontSize": 45
       },
       "nav-experience": {
-        "fontSize": 30
+        "fontSize": 45
       },
       "nav-works": {
-        "fontSize": 30
+        "fontSize": 45
       },
       "header-brand-sub": {
-        "fontSize": 24
+        "fontSize": 36
       },
       "header-brand-name": {
-        "fontSize": 39
+        "fontSize": 58.5
       }
     }
   },
