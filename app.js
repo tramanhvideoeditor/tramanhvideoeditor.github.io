@@ -1282,6 +1282,7 @@
     if (toolListEl) {
       toolListEl.innerHTML = "";
       p.tools.forEach((tool, idx) => {
+        if (/^davinci\s+resolve$/i.test(String(tool).trim())) return;
         const span = document.createElement("span");
         span.className = "tool-chip";
         span.setAttribute("data-design-el", `tool-chip-${idx}`);
