@@ -1627,6 +1627,11 @@ body.design-mode .hero-portfolio-text[contenteditable="true"] {
   max-width: 66ch;
 }
 
+.video-desc:empty,
+.lightbox-desc:empty {
+  display: none;
+}
+
 .lightbox-role-wrap {
   display: flex;
   flex-direction: column;
