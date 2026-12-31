@@ -266,7 +266,6 @@ window.PORTFOLIO_DATA = {
     },
     "tools": [
       "PREMIERE PRO",
-      "DAVINCI RESOLVE",
       "CAPCUT PC",
       "PHOTOSHOP",
       "CANVA"
