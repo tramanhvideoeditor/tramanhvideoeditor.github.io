@@ -949,6 +949,7 @@
     let startY = 0;
     let origX = 0;
     let origY = 0;
+    let dragScale = 1;
 
     document.addEventListener("pointerdown", (e) => {
       if (!isDesignMode) return;
@@ -974,6 +975,8 @@
       dragSnap = captureSnapshot();
       startX = e.clientX;
       startY = e.clientY;
+      const scaledSection = el.closest("#sections-flow > .section, .site-footer");
+      dragScale = scaledSection ? Number.parseFloat(getComputedStyle(scaledSection).zoom) || 1 : 1;
       if (id === "hero-portrait") {
         origX = Number(state.design.portraitX || 0);
         origY = Number(state.design.portraitY || 0);
@@ -992,8 +995,8 @@
       const dy = e.clientY - startY;
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
       if (!dragMoved) return;
-      const nx = Math.round(origX + dx);
-      const ny = Math.round(origY + dy);
+      const nx = Math.round(origX + dx / dragScale);
+      const ny = Math.round(origY + dy / dragScale);
       if (dragId === "hero-portrait") {
         state.design.portraitX = nx;
         state.design.portraitY = ny;
@@ -2324,6 +2327,14 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
   }
+
+  // Scale the original composition proportionally to the actual viewport.
+  function syncContentScale() {
+    const width = Math.max(1240, document.documentElement.clientWidth);
+    document.documentElement.style.setProperty("--content-scale", String(width / 1280));
+  }
+  syncContentScale();
+  window.addEventListener("resize", syncContentScale, { passive: true });
 
   // ---------- Init ----------
   loadSavedDraft();

@@ -2253,3 +2253,74 @@ html { font-size: max(var(--body-size), 1.12vw); }
 .contact-grid { max-width: min(85vw, 72rem); margin-inline: auto; }
 .video-card, .video-card:hover, .video-card:focus-visible, .showcase-tile { border: none; }
 .video-card:focus-visible { outline: 2px solid var(--grad-start); outline-offset: 3px; }
+
+/* Scale the original 1280px layout as a single composition, preserving its
+   font-to-card proportions, spacing and line breaks on wide/zoomed displays. */
+:root {
+  --content-scale: 1;
+  --adaptive-ui-size: max(var(--body-size), 1.12vw);
+}
+html { font-size: var(--body-size); }
+#sections-flow > .section,
+.site-footer { zoom: var(--content-scale); }
+#sections-flow > .section > .container,
+.site-footer .container {
+  width: 100%;
+  max-width: var(--container);
+  padding-inline: 28px;
+}
+#sections-flow .canva-display {
+  font-size: calc(clamp(2.8rem, 79.36px, 5.4rem) * var(--display-scale));
+}
+#sections-flow .intro-display {
+  font-size: calc(clamp(3.4rem, 89.6px, 6rem) * var(--display-scale));
+}
+#sections-flow .skills-display {
+  font-size: calc(clamp(3.6rem, 96px, 6.2rem) * var(--display-scale));
+}
+#sections-flow .category-block-title {
+  font-size: calc(clamp(2.2rem, 58.88px, 3.8rem) * var(--display-scale));
+}
+#sections-flow .contact-display {
+  font-size: calc(clamp(3.8rem, 115.2px, 7.5rem) * var(--display-scale));
+}
+#sections-flow .contact-kicker { font-size: clamp(.82rem, 15.36px, 1.05rem); }
+#sections-flow .contact-grid { max-width: 960px; }
+#sections-flow .filter-bar-wrap {
+  top: calc((var(--header-h) + var(--studio-h)) / var(--content-scale));
+}
+#sections-flow > .section { scroll-margin-top: calc(var(--header-h) / var(--content-scale)); }
+
+/* Larger navigation with even spacing, while retaining all original labels. */
+.header-inner {
+  gap: clamp(16px, 2vw, 56px);
+}
+.brand-mark {
+  flex-shrink: 0;
+  gap: clamp(8px, .65vw, 24px);
+  white-space: nowrap;
+}
+.brand-name { font-size: clamp(17px, 1.45vw, 52px); }
+.brand-sub { font-size: clamp(13px, 1.07vw, 40px); }
+.main-nav {
+  flex: 1;
+  justify-content: space-evenly;
+  gap: clamp(12px, 1.2vw, 40px);
+}
+.main-nav a {
+  font-size: clamp(16px, 1.34vw, 48px);
+  white-space: nowrap;
+}
+.header-actions { flex-shrink: 0; }
+.nav-cv-btn {
+  font-size: clamp(14px, 1.05vw, 38px);
+  white-space: nowrap;
+  padding: .6em 1.1em;
+}
+/* Keep the independent full-screen cover and the moving reel unchanged. */
+.hero-name {
+  font-size: calc(clamp(calc(2.1 * var(--adaptive-ui-size)), 4.5vw, calc(4.8 * var(--adaptive-ui-size))) * var(--display-scale));
+}
+.hero-kicker { font-size: calc(.8 * var(--adaptive-ui-size)); }
+.hero-cta-group .pill-btn { font-size: calc(.8 * var(--adaptive-ui-size)); }
+.showcase-toggle { font-size: calc(.7 * var(--adaptive-ui-size)); }
