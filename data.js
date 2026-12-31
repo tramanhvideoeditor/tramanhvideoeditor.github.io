@@ -197,9 +197,44 @@ window.PORTFOLIO_DATA = {
         "hidden": true,
         "label": "Lời mời liên hệ"
       },
-      "tool-chip-1": {
+      "contact-heading": {
+        "customText": "portfolio"
+      },
+      "contact-zalo-cta": {
+        "customText": "ZALO liên hệ ↗"
+      },
+      "footer-copy": {
         "hidden": true,
-        "label": "Phần mềm: DAVINCI RESOLVE"
+        "label": "Dòng bản quyền cuối trang"
+      },
+      "contact-kicker": {
+        "hidden": true,
+        "label": "Lời mời hợp tác cuối trang"
+      },
+      "nav-contact": {
+        "hidden": true,
+        "label": "Menu: LIÊN HỆ"
+      },
+      "hero-contact-btn": {
+        "fontSize": 27
+      },
+      "nav-skills": {
+        "fontSize": 30
+      },
+      "nav-about": {
+        "fontSize": 30
+      },
+      "nav-experience": {
+        "fontSize": 30
+      },
+      "nav-works": {
+        "fontSize": 30
+      },
+      "header-brand-sub": {
+        "fontSize": 24
+      },
+      "header-brand-name": {
+        "fontSize": 39
       }
     }
   },
