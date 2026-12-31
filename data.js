@@ -12,9 +12,9 @@ window.PORTFOLIO_DATA = {
     "gradStart": "#74ecff",
     "gradEnd": "#0066cc",
     "gradAngle": 90,
-    "displayScale": 100,
+    "displayScale": 150,
     "bodySize": 18,
-    "sectionPadding": 92,
+    "sectionPadding": 88,
     "heroHeightVh": 82,
     "heroPosY": 50,
     "heroZoom": 100,
@@ -196,6 +196,10 @@ window.PORTFOLIO_DATA = {
       "contact-lead": {
         "hidden": true,
         "label": "Lời mời liên hệ"
+      },
+      "tool-chip-1": {
+        "hidden": true,
+        "label": "Phần mềm: DAVINCI RESOLVE"
       }
     }
   },

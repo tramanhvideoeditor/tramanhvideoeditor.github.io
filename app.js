@@ -142,7 +142,6 @@
 
   // Editor drawer refs
   const editorModal = document.getElementById("editor-modal");
-  const openEditorBtn = document.getElementById("open-editor-btn");
   const closeEditorBtn = document.getElementById("close-editor-btn");
   const cmsSyncStatus = document.getElementById("cms-sync-status");
   const edVideoCount = document.getElementById("ed-video-count");
@@ -459,6 +458,17 @@
   }
 
   // ---------- Apply Visual Design ----------
+  // Measure the preferred large cover title and compress only its horizontal
+  // dimension when needed, so all letters stay within the original cover.
+  function fitHeroTitle() {
+    if (!heroPortfolioTextEl) return;
+    const width = heroPortfolioTextEl.offsetWidth;
+    const coverWidth = heroPortfolioTextEl.parentElement.clientWidth;
+    if (!width || !coverWidth) return;
+    heroPortfolioTextEl.style.setProperty("--title-natural-width", width + "px");
+    heroPortfolioTextEl.style.setProperty("--title-fit", String(Math.min(1, coverWidth * .96 / width)));
+  }
+
   function applyDesign() {
     const d = state.design || DEFAULT_DESIGN;
     const root = document.documentElement.style;
@@ -540,11 +550,13 @@
         }
       }
     });
+    fitHeroTitle();
   }
 
   function renderHeroPortfolioText(text) {
     if (!heroPortfolioTextEl) return;
     heroPortfolioTextEl.textContent = String(text || "PORTFOLIO");
+    fitHeroTitle();
   }
 
   function syncDesignControls() {
@@ -2133,7 +2145,6 @@
     loadLightboxItem((currentIndex + 1) % currentPlaylist.length);
   });
 
-  openEditorBtn.addEventListener("click", () => enterDesignMode(true));
   closeEditorBtn.addEventListener("click", () => {
     editorModal.setAttribute("hidden", "");
     showToast("Đã thu gọn bảng — click trực tiếp bất kỳ chữ hoặc ảnh nào để sửa, thu nhỏ hoặc xoá!");
@@ -2335,13 +2346,22 @@
   }
   syncContentScale();
   window.addEventListener("resize", syncContentScale, { passive: true });
+  window.addEventListener("resize", fitHeroTitle, { passive: true });
+  if (document.fonts) document.fonts.ready.then(fitHeroTitle);
+  if (typeof ResizeObserver !== "undefined" && heroPortfolioTextEl) {
+    const titleObserver = new ResizeObserver(fitHeroTitle);
+    titleObserver.observe(heroPortfolioTextEl);
+    titleObserver.observe(heroPortfolioTextEl.parentElement);
+  }
 
   // ---------- Init ----------
-  loadSavedDraft();
+  const params = new URLSearchParams(window.location.search);
+  // The recruitment link always starts from the published snapshot. Drafts
+  // remain available only through the separate editing link.
+  if (params.get("edit") === "1") loadSavedDraft();
   renderAll();
   initCanvaCanvasInteractions();
 
-  const params = new URLSearchParams(window.location.search);
   if (params.get("edit") === "1") {
     enterDesignMode(true);
   } else {

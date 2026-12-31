@@ -1424,24 +1424,6 @@ body.design-mode .hero-portfolio-text[contenteditable="true"] {
   gap: 18px;
 }
 
-.editor-trigger-btn {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  transition: border-color 0.2s ease, color 0.2s ease;
-}
-
-.editor-trigger-btn:hover {
-  border-color: var(--canva-cyan);
-  color: var(--canva-cyan);
-}
-
 .back-top-link {
   color: var(--text-secondary);
   font-weight: 600;
@@ -2043,7 +2025,7 @@ body:not(.design-mode) .motion-content-in {
   --reel-gap: 16px;
   --tile-height: clamp(210px, 19vw, 460px);
   position: relative;
-  padding: 16px 0 36px;
+  padding: clamp(44px, 3.5vw, 72px) 0 36px;
   overflow: hidden;
 }
 .project-showcase[hidden], .showcase-row[hidden] { display: none; }
@@ -2324,3 +2306,17 @@ html { font-size: var(--body-size); }
 .hero-kicker { font-size: calc(.8 * var(--adaptive-ui-size)); }
 .hero-cta-group .pill-btn { font-size: calc(.8 * var(--adaptive-ui-size)); }
 .showcase-toggle { font-size: calc(.7 * var(--adaptive-ui-size)); }
+
+/* The cover title is 200% when the shared heading scale is 150%.
+   Keep the original font and gradient; fit its enlarged width on every display. */
+.hero-portfolio-text {
+  font-size: calc(min(24cqw, 40vh) * var(--display-scale) * 1.3333333);
+  font-weight: 700;
+  left: calc(50% - var(--title-natural-width, 0px) / 2);
+  right: auto;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  scale: var(--title-fit, 1) 1;
+  transform-origin: center;
+}
