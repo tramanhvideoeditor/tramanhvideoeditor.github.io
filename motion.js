@@ -135,11 +135,6 @@
     updatePlayback();
   });
 
-  const opening = [
-    [".brand-mark", 0], [".main-nav a", 60, 55], [".header-actions", 350],
-    ["#hero-portfolio-text", 100, 0, true], ["#hero-kicker", 320],
-    ["#hero-display-name", 400, 0, true], ["#hero-lead", 480], ["#hero-contact-btn", 520]
-  ];
   const selector = "#sections-flow .canva-display, #sections-flow .intro-greeting, #bio-paragraphs p, #sections-flow .edu-cell, #sections-flow .tool-list, #sections-flow .skill-panel, #sections-flow .exp-card, #sections-flow .section-subtitle, #sections-flow .category-block-sub, #sections-flow .video-card, #sections-flow .contact-kicker, #sections-flow .contact-lead, #sections-flow .contact-primary, #sections-flow .contact-grid, #sections-flow .contact-actions";
   const headings = ".canva-display, #hero-portfolio-text, #hero-display-name";
   const revealObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
@@ -170,16 +165,30 @@
     queued = true;
     requestAnimationFrame(() => { queued = false; revealScan(); });
   }
-  function start() {
-    if (canMotion() && window.scrollY < 120 && !location.hash) {
-      for (const [query, delay, step=0, heading=false] of opening) {
-        document.querySelectorAll(query).forEach((el, n) => {
-          if (el.classList.contains("design-hidden")) return;
-          el.style.setProperty("--motion-delay", (delay + step*n) + "ms");
-          el.classList.add(heading ? "motion-heading-in" : "motion-content-in");
-        });
-      }
+  // Start the layered entrance after the two cover images are decoded.
+  // A short deadline prevents a slow image/font request from blocking the page.
+  function startHeroIntro() {
+    const root = document.documentElement;
+    if (!root.classList.contains("hero-intro-pending")) return;
+    if (!canMotion() || window.scrollY >= 120) {
+      root.classList.remove("hero-intro-pending");
+      return;
     }
+    const images = [document.getElementById("hero-bg-img"), document.getElementById("hero-portrait-img")].filter(Boolean);
+    const ready = Promise.allSettled([
+      ...images.map(img => typeof img.decode === "function" ? img.decode() : Promise.resolve()),
+      document.fonts ? document.fonts.ready : Promise.resolve()
+    ]);
+    const activate = () => {
+      if (!root.classList.contains("hero-intro-pending")) return;
+      root.classList.remove("hero-intro-pending");
+      if (canMotion() && window.scrollY < 120) root.classList.add("hero-intro-active");
+    };
+    Promise.race([ready, new Promise(resolve => setTimeout(resolve, 1100))])
+      .then(() => requestAnimationFrame(activate));
+  }
+  function start() {
+    startHeroIntro();
     revealScan();
     const flow = document.getElementById("sections-flow");
     if (flow) new MutationObserver(queueScan).observe(flow, {childList:true, subtree:true});
