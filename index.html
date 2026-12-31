@@ -35,7 +35,11 @@
     .site-footer { padding:0 0 14px }
     #contact-zalo-cta { border-radius:6px }
     .header-inner.container { padding-inline:2vw }
-    .main-nav { justify-content:space-evenly }
+    .header-inner .header-actions, #main-nav a[href="#contact"] { display:none }
+    .header-inner #main-nav { flex:0 1 72%; justify-content:space-between; margin-left:auto; margin-right:3vw }
+    .header-inner #main-nav a { font-size:clamp(16px,1.12vw,40px) }
+    .header-inner .brand-name { font-size:clamp(17px,1.15vw,42px) }
+    .header-inner .brand-sub { font-size:clamp(13px,.9vw,32px) }
   </style>
 </head>
 <body>
