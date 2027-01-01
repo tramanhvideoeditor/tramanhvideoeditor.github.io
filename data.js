@@ -133,6 +133,10 @@ window.PORTFOLIO_DATA = {
         "hidden": true,
         "label": "Mô tả (TIỆN ÍCH TẠI KỲ HOÀ DRIVING GOLF)"
       },
+      "cat-sub-talking-head": {
+        "hidden": true,
+        "label": "Phụ đề mục TALKING HEAD"
+      },
       "cat-sub-short-form": {
         "hidden": true,
         "label": "Phụ đề mục SHORT-FORM"
