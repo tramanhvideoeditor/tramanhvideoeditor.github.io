@@ -2402,136 +2402,226 @@ html { font-size: var(--body-size); }
   body:not(.design-mode) .site-header .main-nav a { font-size: clamp(24px, 2.01vw, 72px) !important; }
 }
 
-/* Responsive public portfolio: same visual identity, readable on real devices.
-   Desktop keeps its original composition; narrow screens reflow, never shrink
-   the entire 1280px page into a tiny image. */
+/* Keep the existing narrow-screen editor interface separate from the public view. */
 @media (max-width: 1279px) {
-  :root { --header-h: 92px; }
-  body { min-width: 0; }
-  html { font-size: 16px; }
-  #sections-flow > .section, .site-footer { zoom: 1; }
-  #sections-flow > .section > .container, .site-footer .container,
-  .container { max-width: 100%; padding-inline: clamp(18px, 4vw, 48px); }
-  #sections-flow > .section { scroll-margin-top: calc(var(--header-h) + var(--studio-h)); }
-  #sections-flow .filter-bar-wrap { top: calc(var(--header-h) + var(--studio-h)); }
-  .header-inner.container {
+  html.portfolio-editor { --header-h: 92px; }
+  html.portfolio-editor body { min-width: 0; }
+  html.portfolio-editor { font-size: 16px; }
+  html.portfolio-editor #sections-flow > .section, html.portfolio-editor .site-footer { zoom: 1; }
+  html.portfolio-editor #sections-flow > .section > .container, html.portfolio-editor .site-footer .container, html.portfolio-editor .container { max-width: 100%; padding-inline: clamp(18px, 4vw, 48px); }
+  html.portfolio-editor #sections-flow > .section { scroll-margin-top: calc(var(--header-h) + var(--studio-h)); }
+  html.portfolio-editor #sections-flow .filter-bar-wrap { top: calc(var(--header-h) + var(--studio-h)); }
+  html.portfolio-editor .header-inner.container {
     flex-direction: column; justify-content: center; align-items: stretch;
     gap: 10px; padding-inline: 4vw !important;
   }
-  .header-inner .brand-mark { justify-content: center; align-items: baseline; gap: 8px; }
-  .header-inner .brand-name { font-size: 22px !important; }
-  .header-inner .brand-sub { font-size: 15px !important; }
-  .header-inner #main-nav {
+  html.portfolio-editor .header-inner .brand-mark { justify-content: center; align-items: baseline; gap: 8px; }
+  html.portfolio-editor .header-inner .brand-name { font-size: 22px !important; }
+  html.portfolio-editor .header-inner .brand-sub { font-size: 15px !important; }
+  html.portfolio-editor .header-inner #main-nav {
     flex: 0 0 auto !important; width: 100%; margin: 0 !important; gap: 6px;
     justify-content: space-between; align-items: center;
   }
-  .header-inner #main-nav a { font-size: clamp(11px, 2.3vw, 20px) !important; letter-spacing: .07em; padding-block: 7px; }
-  .header-inner #main-nav a[href="#contact"], .header-inner .header-actions { display: none; }
-  .hero { min-height: 100vh; min-height: 100svh; }
-  .hero-banner-stage {
+  html.portfolio-editor .header-inner #main-nav a { font-size: clamp(11px, 2.3vw, 20px) !important; letter-spacing: .07em; padding-block: 7px; }
+  html.portfolio-editor .header-inner #main-nav a[href="#contact"], html.portfolio-editor .header-inner .header-actions { display: none; }
+  html.portfolio-editor .hero { min-height: 100vh; min-height: 100svh; }
+  html.portfolio-editor .hero-banner-stage {
     height: calc(100vh - var(--header-h) - var(--studio-h));
     height: calc(100svh - var(--header-h) - var(--studio-h));
     min-height: 440px;
   }
-  .hero-portfolio-text { font-size: min(27cqw, 31vh); top: 6%; }
-  .hero-portrait-cutout { height: 83%; max-width: 108%; bottom: 3%; }
-  .hero-portrait-shadow { height: 80%; width: 80%; bottom: 0; }
-  .hero-footer { bottom: clamp(20px, 3vh, 40px); gap: 12px; align-items: flex-end; }
-  .hero-identity { max-width: 62%; }
-  .hero-kicker { font-size: clamp(10px, 1.65vw, 18px); letter-spacing: .09em; }
-  .hero-name { font-size: clamp(35px, 7vw, 90px); margin-bottom: 0; }
-  #hero-contact-btn { font-size: clamp(12px, 1.65vw, 20px) !important; padding: .9em 1.3em !important; }
-  .project-showcase { --tile-height: clamp(130px, 24vw, 280px); --reel-gap: 10px; padding: 28px 0 22px; }
-  .showcase-group { min-width: 100%; }
-  .showcase-control-row { padding-inline: 4vw; }
-  .section { padding: clamp(42px, 7vw, 88px) 0; }
-  #sections-flow .canva-display { font-size: clamp(42px, 8vw, 105px); }
-  #sections-flow .intro-display { font-size: clamp(44px, 8vw, 100px); }
-  #sections-flow .skills-display { font-size: clamp(44px, 8vw, 100px); }
-  #sections-flow .category-block-title { font-size: clamp(27px, 5.2vw, 68px); }
-  #sections-flow .contact-display { font-size: clamp(47px, 11vw, 135px); overflow-wrap: anywhere; }
-  .intro-block { grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr); gap: 28px; }
-  .intro-greeting { font-size: 1.14rem; }
-  .intro-paragraphs p { font-size: 1rem; }
-  .education-strip { margin-top: 28px; padding-top: 12px; gap: 12px; }
-  .edu-label { font-size: 1.1rem; }
-  .edu-value { font-size: .94rem; }
-  .skills-header, .section-heading-row { margin-bottom: 24px; gap: 16px; }
-  .skill-panel { padding: 20px; }
-  .skill-panel-title { font-size: 1.15rem; }
-  .skill-list li { font-size: .98rem; }
-  .experience-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .exp-body { padding: 12px; }
-  .exp-company { font-size: 1.1rem; overflow-wrap: anywhere; }
-  .exp-role { font-size: .9rem; }
-  .filter-bar-wrap { margin-bottom: 20px; padding-block: 10px; }
-  .filter-tab { font-size: .75rem; padding: 10px 14px; }
-  .works-container { gap: 40px; }
-  .category-block-header { margin-bottom: 16px; padding-bottom: 0; }
-  .video-grid-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .video-grid-wide.single-item { grid-template-columns: minmax(0, 820px); }
-  .video-grid-reel { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .video-card, .video-card-body { min-width: 0; }
-  .video-card-body { padding: 12px; }
-  .video-title { font-size: 1rem; overflow-wrap: anywhere; }
-  .video-client { font-size: .78rem; overflow-wrap: anywhere; }
-  .video-role { padding-top: 5px; font-size: .75rem; }
-  .video-desc { font-size: .85rem; }
-  .contact-section { padding-top: 52px; padding-bottom: 38px; }
-  .contact-grid { max-width: 100% !important; gap: 16px; }
-  .contact-primary { padding-bottom: 12px; }
-  #contact-zalo-cta { min-width: 0; max-width: 100%; padding: 15px 30px; }
-  .lightbox { padding: 12px; }
-  .lightbox-dialog { max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
-  .lightbox-topbar { padding: 10px; gap: 8px; }
-  .lightbox-meta { flex: 1 1 100%; }
-  .lightbox-controls { margin-left: auto; }
-  .lightbox-stage-wrap { flex: 0 0 auto; padding: 8px; }
-  .lightbox-stage { max-height: 55vh; max-height: 55dvh; }
-  .lightbox-stage.stage-reel { height: min(55vh, 520px); height: min(55dvh, 520px); width: auto; max-width: 100%; }
-  .lightbox-info { padding: 12px; gap: 8px; }
-  .lightbox-title { font-size: 1rem; }
-  .lightbox-desc { font-size: .88rem; }
-  .lightbox-role-wrap { text-align: left; }
+  html.portfolio-editor .hero-portfolio-text { font-size: min(27cqw, 31vh); top: 6%; }
+  html.portfolio-editor .hero-portrait-cutout { height: 83%; max-width: 108%; bottom: 3%; }
+  html.portfolio-editor .hero-portrait-shadow { height: 80%; width: 80%; bottom: 0; }
+  html.portfolio-editor .hero-footer { bottom: clamp(20px, 3vh, 40px); gap: 12px; align-items: flex-end; }
+  html.portfolio-editor .hero-identity { max-width: 62%; }
+  html.portfolio-editor .hero-kicker { font-size: clamp(10px, 1.65vw, 18px); letter-spacing: .09em; }
+  html.portfolio-editor .hero-name { font-size: clamp(35px, 7vw, 90px); margin-bottom: 0; }
+  html.portfolio-editor #hero-contact-btn { font-size: clamp(12px, 1.65vw, 20px) !important; padding: .9em 1.3em !important; }
+  html.portfolio-editor .project-showcase { --tile-height: clamp(130px, 24vw, 280px); --reel-gap: 10px; padding: 28px 0 22px; }
+  html.portfolio-editor .showcase-group { min-width: 100%; }
+  html.portfolio-editor .showcase-control-row { padding-inline: 4vw; }
+  html.portfolio-editor .section { padding: clamp(42px, 7vw, 88px) 0; }
+  html.portfolio-editor #sections-flow .canva-display { font-size: clamp(42px, 8vw, 105px); }
+  html.portfolio-editor #sections-flow .intro-display { font-size: clamp(44px, 8vw, 100px); }
+  html.portfolio-editor #sections-flow .skills-display { font-size: clamp(44px, 8vw, 100px); }
+  html.portfolio-editor #sections-flow .category-block-title { font-size: clamp(27px, 5.2vw, 68px); }
+  html.portfolio-editor #sections-flow .contact-display { font-size: clamp(47px, 11vw, 135px); overflow-wrap: anywhere; }
+  html.portfolio-editor .intro-block { grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr); gap: 28px; }
+  html.portfolio-editor .intro-greeting { font-size: 1.14rem; }
+  html.portfolio-editor .intro-paragraphs p { font-size: 1rem; }
+  html.portfolio-editor .education-strip { margin-top: 28px; padding-top: 12px; gap: 12px; }
+  html.portfolio-editor .edu-label { font-size: 1.1rem; }
+  html.portfolio-editor .edu-value { font-size: .94rem; }
+  html.portfolio-editor .skills-header, html.portfolio-editor .section-heading-row { margin-bottom: 24px; gap: 16px; }
+  html.portfolio-editor .skill-panel { padding: 20px; }
+  html.portfolio-editor .skill-panel-title { font-size: 1.15rem; }
+  html.portfolio-editor .skill-list li { font-size: .98rem; }
+  html.portfolio-editor .experience-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  html.portfolio-editor .exp-body { padding: 12px; }
+  html.portfolio-editor .exp-company { font-size: 1.1rem; overflow-wrap: anywhere; }
+  html.portfolio-editor .exp-role { font-size: .9rem; }
+  html.portfolio-editor .filter-bar-wrap { margin-bottom: 20px; padding-block: 10px; }
+  html.portfolio-editor .filter-tab { font-size: .75rem; padding: 10px 14px; }
+  html.portfolio-editor .works-container { gap: 40px; }
+  html.portfolio-editor .category-block-header { margin-bottom: 16px; padding-bottom: 0; }
+  html.portfolio-editor .video-grid-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  html.portfolio-editor .video-grid-wide.single-item { grid-template-columns: minmax(0, 820px); }
+  html.portfolio-editor .video-grid-reel { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  html.portfolio-editor .video-card, html.portfolio-editor .video-card-body { min-width: 0; }
+  html.portfolio-editor .video-card-body { padding: 12px; }
+  html.portfolio-editor .video-title { font-size: 1rem; overflow-wrap: anywhere; }
+  html.portfolio-editor .video-client { font-size: .78rem; overflow-wrap: anywhere; }
+  html.portfolio-editor .video-role { padding-top: 5px; font-size: .75rem; }
+  html.portfolio-editor .video-desc { font-size: .85rem; }
+  html.portfolio-editor .contact-section { padding-top: 52px; padding-bottom: 38px; }
+  html.portfolio-editor .contact-grid { max-width: 100% !important; gap: 16px; }
+  html.portfolio-editor .contact-primary { padding-bottom: 12px; }
+  html.portfolio-editor #contact-zalo-cta { min-width: 0; max-width: 100%; padding: 15px 30px; }
+  html.portfolio-editor .lightbox { padding: 12px; }
+  html.portfolio-editor .lightbox-dialog { max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
+  html.portfolio-editor .lightbox-topbar { padding: 10px; gap: 8px; }
+  html.portfolio-editor .lightbox-meta { flex: 1 1 100%; }
+  html.portfolio-editor .lightbox-controls { margin-left: auto; }
+  html.portfolio-editor .lightbox-stage-wrap { flex: 0 0 auto; padding: 8px; }
+  html.portfolio-editor .lightbox-stage { max-height: 55vh; max-height: 55dvh; }
+  html.portfolio-editor .lightbox-stage.stage-reel { height: min(55vh, 520px); height: min(55dvh, 520px); width: auto; max-width: 100%; }
+  html.portfolio-editor .lightbox-info { padding: 12px; gap: 8px; }
+  html.portfolio-editor .lightbox-title { font-size: 1rem; }
+  html.portfolio-editor .lightbox-desc { font-size: .88rem; }
+  html.portfolio-editor .lightbox-role-wrap { text-align: left; }
 }
 @media (max-width: 640px) {
-  :root { --header-h: 84px; }
-  .header-inner.container { gap: 4px; }
-  .header-inner .brand-name { font-size: 19px !important; }
-  .header-inner .brand-sub { font-size: 12px !important; }
-  .hero-banner-stage { min-height: 430px; }
-  .hero-portfolio-text { font-size: 27cqw; top: 7%; }
-  .hero-portrait-cutout { height: 75%; max-width: 112%; bottom: 12%; }
-  .hero-portrait-shadow { height: 76%; bottom: 8%; }
-  .hero-banner-vignette { background: linear-gradient(180deg,rgba(5,5,7,.16),transparent 18%,transparent 59%,var(--bg) 92%); }
-  .hero-footer { bottom: 22px; padding-inline: 16px; }
-  .hero-identity { max-width: 62%; min-width: 0; }
-  .hero-name { font-size: clamp(30px, 8.5vw, 54px); }
-  .hero-kicker { font-size: clamp(9px, 2.65vw, 13px); }
-  #hero-contact-btn { font-size: 11px !important; padding: 13px 12px !important; letter-spacing: .05em; }
-  .intro-block { grid-template-columns: 1fr; gap: 18px; }
-  .intro-display br { display: none; }
-  #sections-flow .intro-display { font-size: clamp(34px, 9vw, 54px); }
-  .education-strip { gap: 8px; }
-  .edu-label { font-size: .8rem; }
-  .edu-value { font-size: .76rem; }
-  .skills-header { flex-direction: column-reverse; align-items: stretch; }
-  .tool-chip { font-size: .76rem; padding: 6px 9px; }
-  .skills-grid { grid-template-columns: 1fr; gap: 12px; }
-  .experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .exp-body { padding: 10px; }
-  .exp-company { font-size: .98rem; }
-  .exp-period { font-size: 12px !important; }
-  .video-grid-wide, .video-grid-wide.single-item { grid-template-columns: minmax(0, 1fr); }
-  .video-grid-reel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .video-card-body { padding: 10px; gap: 4px; }
-  .video-format-tag { top: 8px; left: 8px; }
-  .video-play-circle { width: 42px; height: 42px; }
-  .contact-grid { grid-template-columns: 1fr; margin-top: 24px; gap: 20px; }
-  .contact-actions { gap: 8px; margin-top: 22px; }
-  .lightbox-stage { max-height: 48vh; max-height: 48dvh; }
-  .lightbox-stage.stage-reel { height: min(48vh, 520px); height: min(48dvh, 520px); }
-  .lightbox-controls { flex-wrap: wrap; justify-content: flex-end; }
+  html.portfolio-editor { --header-h: 84px; }
+  html.portfolio-editor .header-inner.container { gap: 4px; }
+  html.portfolio-editor .header-inner .brand-name { font-size: 19px !important; }
+  html.portfolio-editor .header-inner .brand-sub { font-size: 12px !important; }
+  html.portfolio-editor .hero-banner-stage { min-height: 430px; }
+  html.portfolio-editor .hero-portfolio-text { font-size: 27cqw; top: 7%; }
+  html.portfolio-editor .hero-portrait-cutout { height: 75%; max-width: 112%; bottom: 12%; }
+  html.portfolio-editor .hero-portrait-shadow { height: 76%; bottom: 8%; }
+  html.portfolio-editor .hero-banner-vignette { background: linear-gradient(180deg,rgba(5,5,7,.16),transparent 18%,transparent 59%,var(--bg) 92%); }
+  html.portfolio-editor .hero-footer { bottom: 22px; padding-inline: 16px; }
+  html.portfolio-editor .hero-identity { max-width: 62%; min-width: 0; }
+  html.portfolio-editor .hero-name { font-size: clamp(30px, 8.5vw, 54px); }
+  html.portfolio-editor .hero-kicker { font-size: clamp(9px, 2.65vw, 13px); }
+  html.portfolio-editor #hero-contact-btn { font-size: 11px !important; padding: 13px 12px !important; letter-spacing: .05em; }
+  html.portfolio-editor .intro-block { grid-template-columns: 1fr; gap: 18px; }
+  html.portfolio-editor .intro-display br { display: none; }
+  html.portfolio-editor #sections-flow .intro-display { font-size: clamp(34px, 9vw, 54px); }
+  html.portfolio-editor .education-strip { gap: 8px; }
+  html.portfolio-editor .edu-label { font-size: .8rem; }
+  html.portfolio-editor .edu-value { font-size: .76rem; }
+  html.portfolio-editor .skills-header { flex-direction: column-reverse; align-items: stretch; }
+  html.portfolio-editor .tool-chip { font-size: .76rem; padding: 6px 9px; }
+  html.portfolio-editor .skills-grid { grid-template-columns: 1fr; gap: 12px; }
+  html.portfolio-editor .experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.portfolio-editor .exp-body { padding: 10px; }
+  html.portfolio-editor .exp-company { font-size: .98rem; }
+  html.portfolio-editor .exp-period { font-size: 12px !important; }
+  html.portfolio-editor .video-grid-wide, html.portfolio-editor .video-grid-wide.single-item { grid-template-columns: minmax(0, 1fr); }
+  html.portfolio-editor .video-grid-reel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  html.portfolio-editor .video-card-body { padding: 10px; gap: 4px; }
+  html.portfolio-editor .video-format-tag { top: 8px; left: 8px; }
+  html.portfolio-editor .video-play-circle { width: 42px; height: 42px; }
+  html.portfolio-editor .contact-grid { grid-template-columns: 1fr; margin-top: 24px; gap: 20px; }
+  html.portfolio-editor .contact-actions { gap: 8px; margin-top: 22px; }
+  html.portfolio-editor .lightbox-stage { max-height: 48vh; max-height: 48dvh; }
+  html.portfolio-editor .lightbox-stage.stage-reel { height: min(48vh, 520px); height: min(48dvh, 520px); }
+  html.portfolio-editor .lightbox-controls { flex-wrap: wrap; justify-content: flex-end; }
 }
+
+
+/* Public desktop-parity view. A small screen shows the same 1280px composition
+   at a uniform scale. Use a canonical 16:9 cover rather than a phone's tall
+   viewport height. Native pinch-zoom remains available for reading. */
+html.portfolio-parity {
+  --header-h: 68px;
+  --adaptive-ui-size: var(--body-size);
+  font-size: var(--body-size);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html.portfolio-parity body {
+  min-width: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+html.portfolio-parity #top,
+html.portfolio-parity .site-header,
+html.portfolio-parity .site-footer {
+  width: 1280px;
+  max-width: none;
+  zoom: var(--portfolio-canvas-scale, 1);
+}
+html.portfolio-parity #top,
+html.portfolio-parity .site-footer { margin: 0; }
+html.portfolio-parity .site-header {
+  left: 0;
+  right: auto;
+  height: 68px;
+}
+html.portfolio-parity .container { padding-inline: 64px; }
+html.portfolio-parity .header-inner.container {
+  padding-inline: 25.6px !important;
+  gap: 25.6px;
+}
+html.portfolio-parity .brand-mark { gap: 8.32px; }
+html.portfolio-parity body:not(.design-mode) .site-header .brand-name { font-size: 27.84px !important; }
+html.portfolio-parity body:not(.design-mode) .site-header .brand-sub { font-size: 20.54px !important; }
+html.portfolio-parity .header-inner #main-nav {
+  gap: 15.36px;
+  margin-right: 38.4px !important;
+}
+html.portfolio-parity body:not(.design-mode) .site-header .main-nav a {
+  font-size: 25.73px !important;
+}
+html.portfolio-parity .hero {
+  min-height: 720px;
+  padding-top: 68px;
+}
+html.portfolio-parity .hero-banner-stage { height: 652px; }
+html.portfolio-parity .hero-portfolio-text {
+  font-size: calc(min(24cqw, 288px) * var(--display-scale) * 1.3333333);
+}
+html.portfolio-parity .hero-footer { bottom: 28.8px; }
+html.portfolio-parity .hero-name {
+  font-size: calc(clamp(calc(2.1 * var(--adaptive-ui-size)), 57.6px, calc(4.8 * var(--adaptive-ui-size))) * var(--display-scale) * 1.28);
+}
+html.portfolio-parity .project-showcase {
+  --tile-height: 243.2px;
+  padding: 44.8px 0 36px;
+}
+html.portfolio-parity .showcase-group { min-width: 1280px; }
+html.portfolio-parity .showcase-caption { font-size: .82rem; }
+html.portfolio-parity .showcase-tile:not(:focus-visible):not(:hover) .showcase-caption { opacity: 0; translate: 0 7px; }
+html.portfolio-parity #sections-flow > .section {
+  zoom: 1;
+  scroll-margin-top: 68px;
+}
+html.portfolio-parity #sections-flow > .section > .container,
+html.portfolio-parity .site-footer .container {
+  max-width: var(--container);
+  padding-inline: 28px;
+}
+html.portfolio-parity #sections-flow .filter-bar-wrap { top: 68px; }
+html.portfolio-parity .contact-grid { max-width: 960px; }
+/* Modals remain in native viewport coordinates, so playback buttons and video
+   are comfortably usable even with a desktop-sized underlying composition. */
+html.portfolio-parity .lightbox { padding: 12px; }
+html.portfolio-parity .lightbox-dialog { max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
+html.portfolio-parity .lightbox-topbar { padding: 10px; gap: 8px; }
+html.portfolio-parity .lightbox-meta { flex: 1 1 100%; }
+html.portfolio-parity .lightbox-controls { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+html.portfolio-parity .lightbox-stage-wrap { flex: 0 0 auto; padding: 8px; }
+html.portfolio-parity .lightbox-stage { max-height: 55vh; max-height: 55dvh; }
+html.portfolio-parity .lightbox-stage.stage-reel {
+  height: min(55vh, 520px); height: min(55dvh, 520px); width: auto; max-width: 100%;
+}
+html.portfolio-parity .lightbox-info { padding: 12px; gap: 8px; }
+html.portfolio-parity .lightbox-title { font-size: 1rem; }
+html.portfolio-parity .lightbox-desc { font-size: .88rem; }
+html.portfolio-parity .lightbox-role-wrap { text-align: left; }
+
 /* Keep the requested subtitle removed even if an older editor draft is used. */
 body:not(.design-mode) [data-design-el="cat-sub-talking-head"] { display: none !important; }
