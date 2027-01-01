@@ -10,6 +10,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Antonio:wght@600;700&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=League+Gothic&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&family=Phudu:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
+
+    // Scale the public desktop composition as one unit, without changing
+    // the viewport or the user's ability to pinch-zoom on a phone.
+    (function () {
+      var root = document.documentElement;
+      var params = new URLSearchParams(location.search);
+      var isEditor = params.get("edit") === "1";
+      // Optional narrow preview uses the identical parity CSS on a desktop.
+      var preview = !isEditor && params.get("preview") === "mobile";
+      root.classList.toggle("portfolio-editor", isEditor);
+      function fitCanvas() {
+        var width = Math.min(1280, document.documentElement.clientWidth || window.innerWidth);
+        if (preview) width = Math.min(width, 390);
+        var active = !isEditor && width < 1280;
+        root.classList.toggle("portfolio-parity", active);
+        root.style.setProperty("--portfolio-canvas-scale", String(width / 1280));
+      }
+      fitCanvas();
+      window.addEventListener("resize", fitCanvas, { passive: true });
+      window.addEventListener("orientationchange", fitCanvas, { passive: true });
+    })();
     // Set the entrance state before the first paint, only on the public cover.
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
         new URLSearchParams(location.search).get("edit") !== "1" &&
@@ -21,7 +42,7 @@
       }, 2400);
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
   <style>
     /* Keep the foreground fully opaque throughout the opening sequence. */
     .hero-banner-stage { isolation:isolate }
