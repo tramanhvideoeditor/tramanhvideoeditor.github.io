@@ -1504,9 +1504,10 @@ body.design-mode .hero-portfolio-text[contenteditable="true"] {
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #ffffff;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.35;
 }
 
 .lightbox-controls {
@@ -2397,11 +2398,11 @@ html { font-size: var(--body-size); }
 .hero-kicker { font-size: calc(1.2 * var(--adaptive-ui-size)); }
 .hero-cta-group .pill-btn { font-size: calc(1.05 * var(--adaptive-ui-size)); }
 
-/* Public header: enforce the requested 150% typography even with cached studio settings. */
+/* Public header defaults; individual published sizes from data.js take precedence. */
 @media (min-width: 901px) {
-  body:not(.design-mode) .site-header .brand-name { font-size: clamp(25.5px, 2.175vw, 78px) !important; }
-  body:not(.design-mode) .site-header .brand-sub { font-size: clamp(19.5px, 1.605vw, 60px) !important; }
-  body:not(.design-mode) .site-header .main-nav a { font-size: clamp(24px, 2.01vw, 72px) !important; }
+  body:not(.design-mode) .site-header .brand-name { font-size: clamp(25.5px, 2.175vw, 78px); }
+  body:not(.design-mode) .site-header .brand-sub { font-size: clamp(19.5px, 1.605vw, 60px); }
+  body:not(.design-mode) .site-header .main-nav a { font-size: clamp(24px, 2.01vw, 72px); }
 }
 
 /* Keep the existing narrow-screen editor interface separate from the public view. */
@@ -2569,14 +2570,14 @@ html.portfolio-parity .header-inner.container {
   gap: 25.6px;
 }
 html.portfolio-parity .brand-mark { gap: 8.32px; }
-html.portfolio-parity body:not(.design-mode) .site-header .brand-name { font-size: 27.84px !important; }
-html.portfolio-parity body:not(.design-mode) .site-header .brand-sub { font-size: 20.54px !important; }
+html.portfolio-parity body:not(.design-mode) .site-header .brand-name { font-size: 27.84px; }
+html.portfolio-parity body:not(.design-mode) .site-header .brand-sub { font-size: 20.54px; }
 html.portfolio-parity .header-inner #main-nav {
   gap: 15.36px;
   margin-right: 38.4px !important;
 }
 html.portfolio-parity body:not(.design-mode) .site-header .main-nav a {
-  font-size: 25.73px !important;
+  font-size: 25.73px;
 }
 html.portfolio-parity .hero {
   min-height: 720px;
@@ -2627,3 +2628,12 @@ html.portfolio-parity .lightbox-role-wrap { text-align: left; }
 
 /* Keep the requested subtitle removed even if an older editor draft is used. */
 body:not(.design-mode) [data-design-el="cat-sub-talking-head"] { display: none !important; }
+
+/* Keep long words, labels and modal copy readable instead of clipping them. */
+.video-card-body, .exp-body, .contact-item, .contact-value-col, .lightbox-meta { min-width: 0; }
+.video-client, .video-title, .video-desc, .video-role, .exp-company, .exp-role, .exp-period,
+.contact-value, .contact-link, .lightbox-title, .lightbox-desc, .lightbox-role { overflow-wrap: anywhere; }
+.lightbox-meta { max-width: 100%; }
+.lightbox-badge { flex-shrink: 0; }
+.lightbox-dialog { overflow-y: auto; }
+.showcase-caption > span:first-child { min-width: 0; overflow-wrap: anywhere; }
