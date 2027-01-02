@@ -830,12 +830,14 @@ body.design-mode .hero-portfolio-text[contenteditable="true"] {
 /* ---------- Introduction ---------- */
 .intro-block {
   display: grid;
-  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.35fr);
+  /* Reserve the full width of the longest heading line so the gradient does not clip its last letter. */
+  grid-template-columns: minmax(max-content, 0.85fr) minmax(0, 1.35fr);
   gap: 48px;
   align-items: start;
 }
 
 .intro-display {
+  padding-inline-end: 0.06em;
   font-size: calc(clamp(3.4rem, 7vw, 6rem) * var(--display-scale));
   line-height: 0.9;
 }
