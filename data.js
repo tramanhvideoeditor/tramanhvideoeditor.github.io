@@ -133,10 +133,6 @@ window.PORTFOLIO_DATA = {
         "hidden": true,
         "label": "Mô tả (TIỆN ÍCH TẠI KỲ HOÀ DRIVING GOLF)"
       },
-      "cat-sub-talking-head": {
-        "hidden": true,
-        "label": "Phụ đề mục TALKING HEAD"
-      },
       "cat-sub-short-form": {
         "hidden": true,
         "label": "Phụ đề mục SHORT-FORM"
@@ -220,25 +216,35 @@ window.PORTFOLIO_DATA = {
         "label": "Menu: LIÊN HỆ"
       },
       "hero-contact-btn": {
-        "fontSize": 27
+        "fontSize": 21
       },
       "nav-skills": {
-        "fontSize": 45
+        "fontSize": 26
       },
       "nav-about": {
-        "fontSize": 45
+        "fontSize": 26
       },
       "nav-experience": {
-        "fontSize": 45
+        "fontSize": 26
       },
       "nav-works": {
-        "fontSize": 45
+        "fontSize": 30
       },
       "header-brand-sub": {
-        "fontSize": 36
+        "fontSize": 24
       },
       "header-brand-name": {
-        "fontSize": 58.5
+        "fontSize": 39
+      },
+      "hero-display-name": {
+        "fontSize": 78
+      },
+      "hero-kicker": {
+        "fontSize": 18
+      },
+      "cat-sub-talking-head": {
+        "hidden": true,
+        "label": "Phụ đề mục TALKING HEAD"
       }
     }
   },
